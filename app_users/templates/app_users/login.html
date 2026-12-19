@@ -13,8 +13,8 @@
     </div>
 
     <div class="flex flex-col gap-3">
-      <a href="{% url 'social:begin' 'google-oauth2' %}?next={{ next|default:'/' }}" class="btn btn-oauth"><svg class="ic text-lg"><use href="#i-google"/></svg>{% trans "Continue with Google" %}</a>
-      <a href="{% url 'social:begin' 'github' %}?next={{ next|default:'/' }}" class="btn btn-oauth"><svg class="ic text-lg"><use href="#i-github"/></svg>{% trans "Continue with GitHub" %}</a>
+      <a href="{% url 'social:begin' 'google-oauth2' %}?next={{ next|default:'/' }}" class="btn btn-oauth btn-google"><svg class="ic text-[20px]" aria-hidden="true"><use href="#i-google"/></svg>{% trans "Continue with Google" %}</a>
+      <a href="{% url 'social:begin' 'github' %}?next={{ next|default:'/' }}" class="btn btn-oauth btn-github"><svg class="ic text-[20px]" aria-hidden="true"><use href="#i-github"/></svg>{% trans "Continue with GitHub" %}</a>
     </div>
 
     <div class="my-6 flex items-center gap-3 text-ink3">

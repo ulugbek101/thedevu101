@@ -79,11 +79,26 @@
 
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium
-           transition-transform duration-150 hover:-translate-y-px focus-visible:outline-offset-2;
+           transition-colors duration-150 focus-visible:outline-offset-2;
   }
   .btn-primary { @apply bg-accent text-white hover:bg-accent2; }
   .btn-ghost   { @apply border border-line2 text-ink hover:border-ink; }
-  .btn-oauth   { @apply border border-line2 bg-paper text-ink hover:border-accent hover:text-accent; }
+
+  /* OAuth buttons follow the providers' branding guidelines: colours, 20px logo, 500-weight 14px
+     label, and a hover/pressed "state layer" instead of movement. */
+  .btn-oauth  { @apply gap-3 border; }
+  /* Google: light theme #FFFFFF / #747775 / #1F1F1F, dark theme #131314 / #8E918F / #E3E3E3,
+     hover = 8% and pressed = 12% state layer of the label colour. */
+  .btn-google {
+    @apply border-[#747775] bg-white text-[#1F1F1F] hover:bg-[#EEEEEE] active:bg-[#E5E5E5]
+           dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3] dark:hover:bg-[#242425] dark:active:bg-[#2C2C2D];
+  }
+  /* GitHub: the Invertocat in black on white or white on black only; light theme #24292F,
+     dark theme white, hover/pressed from GitHub's grey scale. */
+  .btn-github {
+    @apply border-[#24292F] bg-[#24292F] text-white hover:border-[#32383F] hover:bg-[#32383F] active:bg-[#1B1F23]
+           dark:border-white dark:bg-white dark:text-[#24292F] dark:hover:border-[#F3F4F6] dark:hover:bg-[#F3F4F6] dark:active:bg-[#E6E8EB];
+  }
 
   .tag-chip {
     @apply inline-flex items-center gap-1 rounded-md bg-accentSoft px-2 py-0.5 font-mono text-xs text-accentInk;
