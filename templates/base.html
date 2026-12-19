@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n site_extras %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" class="scroll-pt-24">
@@ -16,8 +16,8 @@
          подмножества (кириллица, курсив, моно) браузер подтянет сам по unicode-range. -->
     <link rel="preload" href="{% static 'fonts/inter-normal-400-600-latin.woff2' %}" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="{% static 'fonts/newsreader-normal-400-600-latin.woff2' %}" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="{% static 'css/fonts.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+    <link rel="stylesheet" href="{% static_v 'css/fonts.css' %}" />
+    <link rel="stylesheet" href="{% static_v 'css/app.css' %}" />
 
     <!-- Set theme before paint to avoid a flash of the wrong theme. -->
     <script>
@@ -45,7 +45,7 @@
     {% include 'components/_footer.html' %}
     {% include 'components/_messages.html' %}
 
-    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static_v 'js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

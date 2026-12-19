@@ -2,7 +2,7 @@
 {% load i18n static site_extras %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'vendor/intl-tel-input/css/intlTelInput.min.css' %}" />
+<link rel="stylesheet" href="{% static_v 'vendor/intl-tel-input/css/intlTelInput.min.css' %}" />
 {% endblock %}
 
 {% block content %}
@@ -120,14 +120,14 @@
           </div>
           <p class="mt-1 font-mono text-[11.5px] text-ink3">{% trans "Your phone is only visible to the site owner." %}</p>
         </div>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <div class="text-sm">
           <span id="rating-label">{% trans "Rating" %}</span>
-          <div id="star-rating" class="inline-flex items-center gap-1 text-amber" data-rate="5" role="group" aria-labelledby="rating-label">
+          <div id="star-rating" class="mt-1 grid grid-cols-5 text-amber" data-rate="5" role="group" aria-labelledby="rating-label">
             <input type="hidden" name="rate" value="5" />
             {% for i in "12345" %}
             <button type="button" data-value="{{ i }}" aria-label="{{ i }}"
-                    class="star grid h-8 w-8 place-items-center rounded transition-transform hover:scale-110">
-              <svg class="ic text-[22px]"><use href="#i-star"/></svg>
+                    class="star grid h-10 place-items-center rounded-lg transition-transform hover:scale-110">
+              <svg class="ic text-[26px]"><use href="#i-star"/></svg>
             </button>
             {% endfor %}
           </div>
@@ -146,7 +146,7 @@
 {% endblock %}
 
 {% block extra_js %}
-{% if user.is_authenticated %}<script src="{% static 'vendor/intl-tel-input/js/intlTelInputWithUtils.min.js' %}"></script>{% endif %}
+{% if user.is_authenticated %}<script src="{% static_v 'vendor/intl-tel-input/js/intlTelInputWithUtils.min.js' %}"></script>{% endif %}
 <script>
 (function () {
   // Progressive "Show more" — reveal the next batch of hidden review cards.

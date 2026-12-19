@@ -1,12 +1,37 @@
+import hashlib
 import json
 
 from django import template
 from django.conf import settings
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 from django.urls import reverse, translate_url
 from django.utils.safestring import mark_safe
 from django.utils.translation import get_language, gettext
 
 register = template.Library()
+
+_STATIC_VERSIONS = {}
+
+
+@register.simple_tag
+def static_v(path):
+    """`{% static %}` plus a content hash: ``/static/css/app.css?v=1a2b3c4d``.
+
+    nginx caches /static/ for 30 days, so without this visitors keep an old
+    stylesheet or script after a deploy. The hash is computed once per process
+    from the source file and changes whenever the file changes.
+    """
+    version = _STATIC_VERSIONS.get(path)
+    if version is None:
+        version = "0"
+        source = finders.find(path)
+        if source:
+            with open(source, "rb") as handle:
+                version = hashlib.md5(handle.read()).hexdigest()[:8]
+        if not settings.DEBUG:
+            _STATIC_VERSIONS[path] = version
+    return f"{static(path)}?v={version}"
 
 OWNER_NAME = "Ulugbek Umaraliyev"
 OWNER_PROFILES = (

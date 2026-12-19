@@ -132,17 +132,22 @@
 }
 
 /* intl-tel-input (review phone field): map the widget onto our theme tokens.
-   Kept outside @layer so Tailwind never purges these selectors. */
-.iti {
-  width: 100%;
+   Kept outside @layer so Tailwind never purges these selectors. The country
+   list can be detached from the input (appended to <body> as a fixed dialog),
+   so the variables live on <body>, not on the .iti wrapper; ":root body"
+   outranks the widget's own ":root" defaults, which load after this file. */
+:root body,
+:root .iti__country-selector {
   --iti-border-color: var(--line-2);
   --iti-country-selector-bg: var(--paper);
   --iti-hover-color: var(--paper-3);
   --iti-icon-color: var(--ink-3);
 }
-.iti__country-selector { color: var(--ink); border-radius: 12px; }
-.iti--inline-country-selector .iti__country-selector { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); }
-.iti__search-input { background: var(--paper-2); color: var(--ink); }
-.iti__search-input:focus { outline: none; }
-.iti__dial-code { color: var(--ink-3); }
+.iti { width: 100%; }
+:root .iti__country-selector { color: var(--ink); background-color: var(--paper); border-radius: 12px; }
+:root .iti--inline-country-selector .iti__country-selector { border-color: var(--line-2); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); }
+:root .iti__search-input { background: var(--paper-2); color: var(--ink); }
+:root .iti__search-input::placeholder { color: var(--ink-3); }
+:root .iti__search-input:focus { outline: none; }
+:root .iti__dial-code { color: var(--ink-3); }
 .iti__selected-country-primary { border-radius: 10px 0 0 10px; }
