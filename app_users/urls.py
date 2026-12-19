@@ -2,6 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
+from .views import NOINDEX
 
 urlpatterns = [
     path('create_review/', views.create_review, name='create_review'),
@@ -16,6 +17,7 @@ urlpatterns = [
         'password-reset/',
         auth_views.PasswordResetView.as_view(
             template_name='app_users/password_reset/form.html',
+            extra_context=NOINDEX,
             email_template_name='app_users/password_reset/email.txt',
             html_email_template_name='app_users/password_reset/email.html',
             subject_template_name='app_users/password_reset/subject.txt',
@@ -27,6 +29,7 @@ urlpatterns = [
         'password-reset/sent/',
         auth_views.PasswordResetDoneView.as_view(
             template_name='app_users/password_reset/done.html',
+            extra_context=NOINDEX,
         ),
         name='password_reset_done',
     ),
@@ -34,6 +37,7 @@ urlpatterns = [
         'password-reset/<uidb64>/<token>/',
         auth_views.PasswordResetConfirmView.as_view(
             template_name='app_users/password_reset/confirm.html',
+            extra_context=NOINDEX,
             success_url=reverse_lazy('password_reset_complete'),
         ),
         name='password_reset_confirm',
@@ -42,6 +46,7 @@ urlpatterns = [
         'password-reset/complete/',
         auth_views.PasswordResetCompleteView.as_view(
             template_name='app_users/password_reset/complete.html',
+            extra_context=NOINDEX,
         ),
         name='password_reset_complete',
     ),

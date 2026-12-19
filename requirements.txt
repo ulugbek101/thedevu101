@@ -26,3 +26,5 @@ typing_extensions==4.16.0
 tzdata==2026.3
 urllib3==2.7.0
 gunicorn==23.0.0
+# Панель отладки запросов; включается только при DEBUG=1 (см. settings.py)
+django-debug-toolbar==5.2.0

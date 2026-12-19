@@ -10,18 +10,36 @@ server {
     listen 80;
     server_name thedevu101.uz www.thedevu101.uz;
     # Redirect all HTTP to HTTPS (certbot usually manages this block).
-    return 301 https://$host$request_uri;
+    return 301 https://thedevu101.uz$request_uri;
+}
+
+# www -> bare domain, so search engines see one canonical host.
+server {
+    listen 443 ssl http2;
+    server_name www.thedevu101.uz;
+
+    ssl_certificate     /etc/letsencrypt/live/thedevu101.uz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/thedevu101.uz/privkey.pem;
+
+    return 301 https://thedevu101.uz$request_uri;
 }
 
 server {
     listen 443 ssl http2;
-    server_name thedevu101.uz www.thedevu101.uz;
+    server_name thedevu101.uz;
 
     # TLS (managed by certbot / your CA)
     ssl_certificate     /etc/letsencrypt/live/thedevu101.uz/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/thedevu101.uz/privkey.pem;
 
     client_max_body_size 25M;   # allow poster / image uploads
+
+    # Compress text responses (HTML, CSS, JS, XML sitemaps/feeds, JSON).
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/xml application/xml application/rss+xml
+               application/json application/javascript image/svg+xml;
 
     # Absolute path to the project on the server:
     set $project /var/www/thedevu101;
@@ -42,7 +60,7 @@ server {
         add_header Cache-Control "public";
     }
 
-    # --- Application ---
+    # --- Application (robots.txt, sitemap.xml and feeds are served by Django) ---
     location / {
         proxy_pass http://thedevu101_app;
         proxy_set_header Host              $host;

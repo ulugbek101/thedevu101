@@ -1,8 +1,18 @@
+import json
+
 from django import template
 from django.conf import settings
-from django.urls import translate_url
+from django.urls import reverse, translate_url
+from django.utils.safestring import mark_safe
+from django.utils.translation import get_language, gettext
 
 register = template.Library()
+
+OWNER_NAME = "Ulugbek Umaraliyev"
+OWNER_PROFILES = (
+    "https://github.com/ulugbek101",
+    "https://t.me/thedevu101",
+)
 
 
 @register.simple_tag(takes_context=True)
@@ -13,6 +23,9 @@ def alternate_links(context):
     Django's translate_url swaps the language prefix correctly. Detail pages
     with translated slugs pass an explicit ``alternate_urls`` dict in context,
     which takes precedence.
+
+    The list ends with ``x-default`` pointing at the default-language (Uzbek)
+    URL, as search engines expect for visitors whose language we don't serve.
     """
     request = context.get("request")
     explicit = context.get("alternate_urls")  # {'uz': '/...', 'ru': '/ru/...'}
@@ -25,6 +38,10 @@ def alternate_links(context):
         else:
             continue
         links.append({"code": code, "url": _absolute(path)})
+    for link in links:
+        if link["code"] == settings.LANGUAGE_CODE:
+            links.append({"code": "x-default", "url": link["url"]})
+            break
     return links
 
 
@@ -41,6 +58,93 @@ def _absolute(path):
     if path.startswith("http"):
         return path
     return f"{settings.SITE_URL.rstrip('/')}{path}"
+
+
+@register.simple_tag(takes_context=True)
+def jsonld(context):
+    """Структурированные данные schema.org (JSON-LD) для текущей страницы
+
+    На каждой странице: WebSite и Person (владелец сайта). На странице поста или
+    новости дополнительно BlogPosting/NewsArticle и BreadcrumbList.
+    Пример: /posts/django-tips/ -> @graph из WebSite, Person, BlogPosting, BreadcrumbList
+    """
+    site_url = settings.SITE_URL.rstrip("/")
+    language = get_language() or settings.LANGUAGE_CODE
+    person_id = f"{site_url}/#person"
+    website_id = f"{site_url}/#website"
+
+    person = {
+        "@type": "Person",
+        "@id": person_id,
+        "name": OWNER_NAME,
+        "url": f"{site_url}/",
+        "jobTitle": gettext("Full-Stack Developer"),
+        "sameAs": list(OWNER_PROFILES),
+    }
+    website = {
+        "@type": "WebSite",
+        "@id": website_id,
+        "url": f"{site_url}/",
+        "name": settings.SITE_NAME,
+        "inLanguage": language,
+        "publisher": {"@id": person_id},
+    }
+    graph = [website, person]
+
+    entry = context.get("entry")
+    if entry is not None and context.get("og_type") == "article":
+        graph.extend(_article_graph(context, entry, language, person_id, site_url))
+
+    data = {"@context": "https://schema.org", "@graph": graph}
+    # "</" внутри строки закрыл бы тег <script>: экранируем, как делает json_script
+    return mark_safe(json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+
+
+def _article_graph(context, entry, language, person_id, site_url):
+    """Узлы Article и BreadcrumbList для страницы записи"""
+    kind = context.get("kind", "post")
+    canonical = _absolute(context.get("canonical") or entry.get_absolute_url())
+    if kind == "news":
+        article_type = "NewsArticle"
+        section_name = gettext("News")
+        section_url = _absolute(reverse("content:news_list"))
+    else:
+        article_type = "BlogPosting"
+        section_name = gettext("Posts")
+        section_url = _absolute(reverse("content:post_list"))
+
+    article = {
+        "@type": article_type,
+        "@id": f"{canonical}#article",
+        "mainEntityOfPage": canonical,
+        "url": canonical,
+        "headline": entry.title[:110],
+        "description": entry.meta_description or entry.excerpt,
+        "inLanguage": language,
+        "author": {"@id": person_id},
+        "publisher": {"@id": person_id},
+        "isPartOf": {"@id": f"{site_url}/#website"},
+    }
+    if entry.published_at:
+        article["datePublished"] = entry.published_at.isoformat()
+    if entry.updated:
+        article["dateModified"] = entry.updated.isoformat()
+    image = context.get("og_image_url")
+    if image:
+        article["image"] = [image]
+    keywords = [tag.name for tag in entry.tags.all()]
+    if keywords:
+        article["keywords"] = keywords
+
+    breadcrumbs = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": gettext("Home"), "item": f"{site_url}/"},
+            {"@type": "ListItem", "position": 2, "name": section_name, "item": section_url},
+            {"@type": "ListItem", "position": 3, "name": entry.title, "item": canonical},
+        ],
+    }
+    return [article, breadcrumbs]
 
 
 @register.filter

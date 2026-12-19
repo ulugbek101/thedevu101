@@ -12,6 +12,9 @@ from . import forms
 
 CV_PATH = "cv/CV ( Ulugbek Umaraliyev ).pdf"
 
+# Страницы входа, регистрации и профиля поисковикам не нужны
+NOINDEX = {"meta_robots": "noindex, nofollow"}
+
 # Бэкенд для входа по паролю: бэкендов несколько (Google, GitHub, пароль), и login() без него падает
 PASSWORD_BACKEND = "django.contrib.auth.backends.ModelBackend"
 
@@ -62,9 +65,9 @@ def login_view(request):
             login(request, user)
             return redirect(safe_next_url(request))
         messages.error(request, _("Invalid username/email or password."))
-        return render(request, "app_users/login.html", {"username": identifier})
+        return render(request, "app_users/login.html", {"username": identifier, **NOINDEX})
 
-    return render(request, "app_users/login.html", {"next": request.GET.get("next", "")})
+    return render(request, "app_users/login.html", {"next": request.GET.get("next", ""), **NOINDEX})
 
 
 def logout_view(request):
@@ -90,7 +93,7 @@ def register_view(request):
     return render(
         request,
         "app_users/register.html",
-        {"form": form, "next": request.GET.get("next", "")},
+        {"form": form, "next": request.GET.get("next", ""), **NOINDEX},
     )
 
 
@@ -124,7 +127,7 @@ def profile_view(request):
     return render(
         request,
         "app_users/profile.html",
-        {"profile_form": profile_form, "password_form": password_form},
+        {"profile_form": profile_form, "password_form": password_form, **NOINDEX},
     )
 
 

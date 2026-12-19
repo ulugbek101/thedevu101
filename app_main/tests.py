@@ -177,3 +177,101 @@ class ResumeWorkHistoryTests(TestCase):
 
         self.assertFalse(Job.objects.filter(pk=old_job.pk).exists())
         self.assertEqual(Job.objects.count(), len(RESUME_JOBS))
+
+
+class RobotsTxtTests(TestCase):
+    """Проверяет robots.txt: служебные разделы закрыты на всех языках, Yandex получает свою группу"""
+
+    def test_private_sections_are_disallowed_for_every_language(self):
+        """/users/ закрыт и без префикса, и под /ru/, /en/; поиск ?q= тоже закрыт"""
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response["Content-Type"], "text/plain; charset=utf-8")
+        body = response.content.decode()
+        for line in ("Disallow: /admin/", "Disallow: /users/", "Disallow: /ru/users/",
+                     "Disallow: /en/users/", "Disallow: /comment/", "Disallow: /*?q="):
+            with self.subTest(line=line):
+                self.assertIn(line, body)
+        self.assertNotIn("Disallow: /uz/", body)
+
+    def test_yandex_group_has_clean_param_and_sitemap_is_absolute(self):
+        """Группа User-agent: Yandex содержит Clean-param с utm-метками; Sitemap ведёт на SITE_URL"""
+        body = self.client.get("/robots.txt").content.decode()
+        self.assertIn("User-agent: Yandex", body)
+        self.assertIn("Clean-param: utm_source&utm_medium", body)
+        self.assertIn(f"Sitemap: {settings.SITE_URL}/sitemap.xml", body)
+
+
+class HeadMetaTests(TestCase):
+    """Проверяет мета-теги в <head>: robots, hreflang, canonical, JSON-LD, RSS"""
+
+    def setUp(self):
+        translation.activate(settings.LANGUAGE_CODE)
+        self.addCleanup(translation.deactivate)
+
+    def test_home_has_default_robots_canonical_and_structured_data(self):
+        """Главная индексируется, canonical = SITE_URL/, есть JSON-LD с Person и ссылки на RSS"""
+        response = self.client.get("/")
+        self.assertContains(response, '<meta name="robots" content="index, follow, max-image-preview:large" />')
+        self.assertContains(response, f'<link rel="canonical" href="{settings.SITE_URL}/" />')
+        self.assertContains(response, '<script type="application/ld+json">')
+        self.assertContains(response, '"@type": "Person"')
+        self.assertContains(response, '"@type": "WebSite"')
+        self.assertContains(response, 'type="application/rss+xml"')
+        self.assertContains(response, f'href="{settings.SITE_URL}/posts/feed/"')
+
+    def test_x_default_points_at_uzbek_url_from_every_language(self):
+        """x-default на /ru/posts/ ведёт на /posts/ (язык по умолчанию), а не на /ru/posts/"""
+        self.addCleanup(translation.deactivate)
+        for url in ("/posts/", "/ru/posts/", "/en/posts/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(
+                    response,
+                    f'<link rel="alternate" hreflang="x-default" href="{settings.SITE_URL}/posts/" />',
+                )
+                self.assertContains(
+                    response,
+                    f'<link rel="alternate" hreflang="ru" href="{settings.SITE_URL}/ru/posts/" />',
+                )
+
+    def test_auth_pages_are_not_indexed(self):
+        """Вход, регистрация и сброс пароля отдают noindex, nofollow"""
+        for url in ("/users/login/", "/users/register/", "/users/password-reset/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, '<meta name="robots" content="noindex, nofollow" />')
+
+    def test_verification_tags_render_only_when_configured(self):
+        """GOOGLE_SITE_VERIFICATION="abc" -> тег google-site-verification есть, пусто -> нет"""
+        response = self.client.get("/")
+        self.assertNotContains(response, "google-site-verification")
+        self.assertNotContains(response, "yandex-verification")
+        with self.settings(GOOGLE_SITE_VERIFICATION="google-abc", YANDEX_VERIFICATION="yandex-xyz"):
+            response = self.client.get("/")
+        self.assertContains(response, '<meta name="google-site-verification" content="google-abc" />')
+        self.assertContains(response, '<meta name="yandex-verification" content="yandex-xyz" />')
+
+
+class AnalyticsTests(TestCase):
+    """Проверяет счётчики: Google Analytics и Яндекс Метрика выводятся только с заданным id"""
+
+    def test_no_counters_without_ids(self):
+        """Пустые GA_MEASUREMENT_ID и YANDEX_METRIKA_ID -> в HTML нет gtag и mc.yandex.ru"""
+        response = self.client.get("/")
+        self.assertNotContains(response, "googletagmanager.com")
+        self.assertNotContains(response, "mc.yandex.ru")
+
+    def test_google_analytics_snippet(self):
+        """GA_MEASUREMENT_ID="G-TEST123" -> подключён gtag.js и вызван gtag('config', 'G-TEST123')"""
+        with self.settings(GA_MEASUREMENT_ID="G-TEST123"):
+            response = self.client.get("/")
+        self.assertContains(response, "https://www.googletagmanager.com/gtag/js?id=G-TEST123")
+        self.assertContains(response, "gtag('config', 'G-TEST123')")
+
+    def test_yandex_metrika_snippet(self):
+        """YANDEX_METRIKA_ID="12345678" -> подключён tag.js, вызван ym(12345678, 'init') и есть noscript"""
+        with self.settings(YANDEX_METRIKA_ID="12345678"):
+            response = self.client.get("/")
+        self.assertContains(response, "https://mc.yandex.ru/metrika/tag.js?id=12345678")
+        self.assertContains(response, "ym(12345678, 'init'")
+        self.assertContains(response, '<noscript><div><img src="https://mc.yandex.ru/watch/12345678"')

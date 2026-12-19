@@ -1199,3 +1199,7 @@ msgstr "Статьи и заметки о веб-разработке, Django и
 
 msgid "Latest news and updates from Ulugbek Umaraliyev."
 msgstr "Последние новости и обновления от Улугбека Умаралиева."
+
+#: app_main/templatetags/site_extras.py
+msgid "Home"
+msgstr "Главная"

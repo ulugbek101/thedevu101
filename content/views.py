@@ -101,7 +101,13 @@ def _get_entry(model, slug):
     to a match in any language (a shared link may use a translated slug while a
     given language has none of its own, so we accept any language's slug)."""
     lang = get_language()
-    published = model.objects.filter(is_published=True)
+    # Автор нужен в шапке записи, теги — в шапке, og-тегах и JSON-LD: тянем их сразу,
+    # иначе каждое обращение к entry.tags.all() в шаблоне — отдельный запрос
+    published = (
+        model.objects.filter(is_published=True)
+        .select_related("author")
+        .prefetch_related("tags")
+    )
     entry = published.filter(**{f"slug_{lang}": slug}).first()
     if entry is None:
         entry = published.filter(
@@ -143,7 +149,7 @@ def _entry_detail(request, model, kind, slug):
         "comment_count": entry.comments.count(),
         "meta_title": entry.title,
         "meta_description": entry.meta_description or entry.excerpt,
-        "og_image_url": request.build_absolute_uri(entry.poster.url) if entry.poster else None,
+        "og_image_url": f"{settings.SITE_URL.rstrip('/')}{entry.poster.url}" if entry.poster else None,
         "og_type": "article",
         "alternate_urls": alternate_urls,
         "canonical": entry.get_absolute_url(),

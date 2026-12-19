@@ -172,14 +172,15 @@ class EntryListSearchTests(DefaultLanguageTestCase):
         self.assertContains(response, '<input type="hidden" name="tag" value="python"')
 
     def test_search_results_are_not_indexed(self):
-        """Страница поиска закрыта от индексации (noindex, follow), обычный список — нет"""
+        """Страница поиска закрыта от индексации (noindex, follow), обычный список открыт"""
         create_entry(Post, "Django tips", days_ago=1)
 
         search_response = self.client.get(reverse("content:post_list"), {"q": "django"})
         list_response = self.client.get(reverse("content:post_list"))
 
         self.assertContains(search_response, '<meta name="robots" content="noindex, follow"')
-        self.assertNotContains(list_response, 'name="robots"')
+        self.assertNotContains(list_response, "noindex")
+        self.assertContains(list_response, '<meta name="robots" content="index, follow, max-image-preview:large"')
 
 
 class EntrySlugTests(DefaultLanguageTestCase):
@@ -203,3 +204,155 @@ class EntrySlugTests(DefaultLanguageTestCase):
         response = self.client.get(reverse("content:post_list"))
 
         self.assertEqual(response.status_code, 200)
+
+
+class SitemapTests(DefaultLanguageTestCase):
+    """Проверяет sitemap.xml: канонический домен, все языки, статические страницы, картинки"""
+
+    def test_urls_use_site_url_not_request_host(self):
+        """Ссылки начинаются с https://thedevu101.uz, а не с http://testserver"""
+        create_entry(Post, "Django tips", days_ago=1)
+        body = self.client.get("/sitemap.xml").content.decode()
+        self.assertNotIn("testserver", body)
+        self.assertIn(f"<loc>{settings.SITE_URL}/</loc>", body)
+        self.assertIn(f"<loc>{settings.SITE_URL}/posts/django-tips/</loc>", body)
+        self.assertIn(f"<loc>{settings.SITE_URL}/ru/posts/django-tips/</loc>", body)
+
+    def test_static_pages_and_x_default(self):
+        """В sitemap есть /work/ и /projects/, у адресов hreflang x-default на uz-версию"""
+        body = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn(f"<loc>{settings.SITE_URL}/work/</loc>", body)
+        self.assertIn(f"<loc>{settings.SITE_URL}/projects/</loc>", body)
+        self.assertIn(f'hreflang="x-default" href="{settings.SITE_URL}/work/"', body)
+        self.assertIn(f'hreflang="en" href="{settings.SITE_URL}/en/work/"', body)
+
+    def test_entry_posters_are_listed_as_images(self):
+        """У записи с постером есть <image:loc> на файл постера; черновики в sitemap не попадают"""
+        create_entry(News, "Launch", days_ago=1, poster="news-posters/launch.jpg")
+        create_entry(News, "Draft", days_ago=0, is_published=False)
+        body = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn(f"<image:loc>{settings.SITE_URL}/media/news-posters/launch.jpg</image:loc>", body)
+        self.assertIn("<image:title>Launch</image:title>", body)
+        self.assertNotIn("/news/draft/", body)
+
+
+class FeedTests(DefaultLanguageTestCase):
+    """Проверяет RSS-ленты постов и новостей"""
+
+    def test_post_feed_lists_published_entries(self):
+        """/posts/feed/ -> RSS 2.0 с опубликованным постом, без черновика, с постером как enclosure"""
+        create_entry(Post, "Django tips", days_ago=1, excerpt="Short summary")
+        create_entry(Post, "Draft", days_ago=0, is_published=False)
+        response = self.client.get(reverse("content:post_feed"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("application/rss+xml", response["Content-Type"])
+        body = response.content.decode()
+        self.assertIn("<title>Django tips</title>", body)
+        self.assertIn("<description>Short summary</description>", body)
+        self.assertIn(f'url="{settings.SITE_URL}/media/post-posters/test.jpg"', body)
+        self.assertIn('<enclosure', body)
+        self.assertNotIn("Draft", body)
+
+    def test_feed_url_is_not_shadowed_by_entry_slug(self):
+        """/news/feed/ — лента, а не 404 «запись с slug=feed»"""
+        response = self.client.get("/news/feed/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("<rss", response.content.decode())
+
+
+class EntryStructuredDataTests(DefaultLanguageTestCase):
+    """Проверяет JSON-LD и Open Graph на странице записи"""
+
+    def test_post_detail_has_blogposting_and_breadcrumbs(self):
+        """Пост -> BlogPosting с datePublished, картинкой по SITE_URL и BreadcrumbList Home > Posts > Title"""
+        tag = Tag.objects.create(name="python")
+        post = create_entry(Post, "Django tips", days_ago=1, meta_description="Tips for Django")
+        post.tags.add(tag)
+        response = self.client.get(post.get_absolute_url())
+        body = response.content.decode()
+        self.assertIn('"@type": "BlogPosting"', body)
+        self.assertIn('"headline": "Django tips"', body)
+        self.assertIn('"description": "Tips for Django"', body)
+        self.assertIn(f'"image": ["{settings.SITE_URL}/media/post-posters/test.jpg"]', body)
+        self.assertIn('"keywords": ["python"]', body)
+        self.assertIn('"@type": "BreadcrumbList"', body)
+        self.assertIn('"position": 3, "name": "Django tips"', body)
+        self.assertIn('<meta property="og:type" content="article" />', body)
+        self.assertIn('<meta property="article:tag" content="python" />', body)
+        self.assertIn('<meta property="article:published_time" content="', body)
+        self.assertIn(f'<meta property="og:image" content="{settings.SITE_URL}/media/post-posters/test.jpg" />', body)
+
+    def test_news_detail_is_news_article(self):
+        """Новость -> NewsArticle"""
+        news = create_entry(News, "Launch", days_ago=1)
+        body = self.client.get(news.get_absolute_url()).content.decode()
+        self.assertIn('"@type": "NewsArticle"', body)
+        self.assertNotIn('"@type": "BlogPosting"', body)
+
+
+def demo_entries(model, count):
+    """count опубликованных записей, у каждой по два тега
+
+    Пример: demo_entries(Post, 6) -> 6 постов с тегами, самый свежий — "Entry 1"
+    """
+    tags = [Tag.objects.create(name=f"tag-{n}") for n in range(2)]
+    entries = []
+    for n in range(1, count + 1):
+        entry = create_entry(model, f"Entry {n}", days_ago=n, excerpt="Summary")
+        entry.tags.set(tags)
+        entries.append(entry)
+    return entries
+
+
+class QueryCountTests(DefaultLanguageTestCase):
+    """Проверяет, что число SQL-запросов не растёт с числом записей (нет N+1)
+
+    Числа — те, что показывает панель SQL django-debug-toolbar при DEBUG=1.
+    """
+
+    def test_home_page_query_count_is_constant(self):
+        """Главная: последние посты, их теги одним запросом, отзывы = 3 запроса при любом числе записей"""
+        demo_entries(Post, 1)
+        with self.assertNumQueries(3):
+            self.client.get("/")
+
+        demo_entries(Post, 6)
+        with self.assertNumQueries(3):
+            response = self.client.get("/")
+        self.assertEqual(len(response.context["featured_posts"]), 3)
+
+    def test_list_page_query_count_is_constant(self):
+        """Список постов: count для пагинации, страница, теги страницы, все теги = 4 запроса"""
+        demo_entries(Post, 1)
+        with self.assertNumQueries(4):
+            self.client.get(reverse("content:post_list"))
+
+        demo_entries(Post, 12)
+        with self.assertNumQueries(4):
+            response = self.client.get(reverse("content:post_list"))
+        self.assertEqual(len(response.context["entries"]), 5)
+
+    def test_detail_page_query_count_is_constant(self):
+        """Страница поста: запись с автором, теги, +1 просмотр, комментарии, ответы, их число = 6 запросов"""
+        from django.contrib.auth import get_user_model
+
+        from .models import Comment
+
+        user = get_user_model().objects.create_user("reader", password="x", first_name="Rea", last_name="Der")
+        post = demo_entries(Post, 1)[0]
+        post.author = user
+        post.save()
+        url = post.get_absolute_url()
+
+        first = Comment.objects.create(post=post, author=user, body="First")
+        Comment.objects.create(post=post, author=user, body="Reply", parent=first)
+        with self.assertNumQueries(6):
+            self.client.get(url)
+
+        for n in range(5):
+            comment = Comment.objects.create(post=post, author=user, body=f"Comment {n}")
+            for m in range(3):
+                Comment.objects.create(post=post, author=user, body=f"Reply {n}.{m}", parent=comment)
+        with self.assertNumQueries(6):
+            response = self.client.get(url)
+        self.assertEqual(response.context["comment_count"], 2 + 5 * 4)

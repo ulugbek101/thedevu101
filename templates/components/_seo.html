@@ -3,28 +3,35 @@
 {% static 'img/og-default.png' as DEFAULT_OG_PATH %}
 {% comment %}
   SEO / Open Graph tags. Views may set: meta_title, meta_description,
-  og_image_url (absolute), og_type ('website'|'article'), and for detail
-  pages, alternate_urls / canonical.
+  meta_robots, og_image_url (absolute), og_type ('website'|'article'), and for
+  detail pages, entry / alternate_urls / canonical.
 {% endcomment %}
 
 <title>{% block title %}{{ meta_title|default:_("Ulugbek Umaraliyev — Full-Stack Developer") }}{% endblock %}</title>
 <meta name="description" content="{{ meta_description|default:_('Full-Stack developer — posts, news, projects and reviews.') }}" />
-{% if meta_robots %}<meta name="robots" content="{{ meta_robots }}" />{% endif %}
+<meta name="robots" content="{{ meta_robots|default:'index, follow, max-image-preview:large' }}" />
+<meta name="author" content="Ulugbek Umaraliyev" />
+{% if GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}" />{% endif %}
+{% if YANDEX_VERIFICATION %}<meta name="yandex-verification" content="{{ YANDEX_VERIFICATION }}" />{% endif %}
 
 <link rel="canonical" href="{% canonical_url %}" />
 {% alternate_links as ALTS %}
 {% for a in ALTS %}
 <link rel="alternate" hreflang="{{ a.code }}" href="{{ a.url }}" />
 {% endfor %}
-<link rel="alternate" hreflang="x-default" href="{{ SITE_URL }}{{ request.get_full_path }}" />
+<link rel="alternate" type="application/rss+xml" title="{% trans 'Posts' %} — {{ SITE_NAME }}" href="{{ SITE_URL }}{% url 'content:post_feed' %}" />
+<link rel="alternate" type="application/rss+xml" title="{% trans 'News' %} — {{ SITE_NAME }}" href="{{ SITE_URL }}{% url 'content:news_feed' %}" />
 
 <!-- Open Graph -->
-<meta property="og:site_name" content="thedevu101" />
+<meta property="og:site_name" content="{{ SITE_NAME }}" />
 <meta property="og:type" content="{{ og_type|default:'website' }}" />
 <meta property="og:title" content="{{ meta_title|default:_('Ulugbek Umaraliyev — Full-Stack Developer') }}" />
 <meta property="og:description" content="{{ meta_description|default:_('Full-Stack developer — posts, news, projects and reviews.') }}" />
 <meta property="og:url" content="{% canonical_url %}" />
 <meta property="og:locale" content="{% if CURRENT_LANG == 'uz' %}uz_UZ{% elif CURRENT_LANG == 'ru' %}ru_RU{% else %}en_US{% endif %}" />
+{% for a in ALTS %}{% if a.code != CURRENT_LANG and a.code != 'x-default' %}
+<meta property="og:locale:alternate" content="{% if a.code == 'uz' %}uz_UZ{% elif a.code == 'ru' %}ru_RU{% else %}en_US{% endif %}" />
+{% endif %}{% endfor %}
 {% if og_image_url %}
 <meta property="og:image" content="{{ og_image_url }}" />
 {% else %}
@@ -33,10 +40,20 @@
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 {% endif %}
-<meta property="og:image:alt" content="{{ meta_title|default:'thedevu101' }}" />
+<meta property="og:image:alt" content="{{ meta_title|default:SITE_NAME }}" />
+{% if og_type == 'article' and entry %}
+{% if entry.published_at %}<meta property="article:published_time" content="{{ entry.published_at|date:'c' }}" />{% endif %}
+<meta property="article:modified_time" content="{{ entry.updated|date:'c' }}" />
+<meta property="article:author" content="Ulugbek Umaraliyev" />
+{% for tag in entry.tags.all %}<meta property="article:tag" content="{{ tag.name }}" />
+{% endfor %}
+{% endif %}
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{{ meta_title|default:'Ulugbek Umaraliyev' }}" />
 <meta name="twitter:description" content="{{ meta_description|default:_('Full-Stack developer — posts, news, projects and reviews.') }}" />
 <meta name="twitter:image" content="{% if og_image_url %}{{ og_image_url }}{% else %}{{ SITE_URL }}{{ DEFAULT_OG_PATH }}{% endif %}" />
+
+<!-- Structured data -->
+<script type="application/ld+json">{% jsonld %}</script>

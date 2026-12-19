@@ -3,16 +3,15 @@ from django.utils.translation import gettext as _
 
 from app_users.forms import ReviewForm
 from app_users.models import Review
-from content.models import News, Post
+from content.models import Post
 
 from .models import Job, Project
 
 
 def index(request):
     context = {
-        "featured_posts": Post.objects.filter(is_published=True)[:3],
-        "latest_news": News.objects.filter(is_published=True)[:2],
-        "projects": Project.objects.filter(is_featured=True)[:6],
+        # Карточки показывают теги каждой записи: без prefetch это по запросу на карточку
+        "featured_posts": Post.objects.filter(is_published=True).prefetch_related("tags")[:3],
         "reviews": Review.objects.filter(approved=True).select_related("user"),
         "review_form": ReviewForm(),
         "meta_title": _("Ulugbek Umaraliyev — Full-Stack Developer"),

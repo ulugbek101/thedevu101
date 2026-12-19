@@ -11,9 +11,12 @@
     {% include 'components/_seo.html' %}
 
     <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Шрифты лежат локально (assets/fonts, см. scripts/fetch_fonts.py): ни одного запроса к Google Fonts.
+         Предзагружаем только два латинских файла, которые нужны на каждой странице; остальные
+         подмножества (кириллица, курсив, моно) браузер подтянет сам по unicode-range. -->
+    <link rel="preload" href="{% static 'fonts/inter-normal-400-600-latin.woff2' %}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="{% static 'fonts/newsreader-normal-400-600-latin.woff2' %}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}" />
     <link rel="stylesheet" href="{% static 'css/app.css' %}" />
 
     <!-- Set theme before paint to avoid a flash of the wrong theme. -->
@@ -27,9 +30,11 @@
         } catch (e) {}
       })();
     </script>
+    {% include 'components/_analytics.html' %}
     {% block extra_head %}{% endblock %}
 </head>
 <body class="min-h-screen flex flex-col">
+    {% if YANDEX_METRIKA_ID %}<noscript><div><img src="https://mc.yandex.ru/watch/{{ YANDEX_METRIKA_ID }}" style="position:absolute; left:-9999px;" alt="" /></div></noscript>{% endif %}
     {% include 'components/_icons.html' %}
     {% include 'components/_navbar.html' %}
 

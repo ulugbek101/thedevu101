@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -29,6 +30,25 @@ CSRF_TRUSTED_ORIGINS = env.list(
 # Canonical site info — used to build absolute URLs for SEO / Open Graph.
 SITE_DOMAIN = env.str("SITE_DOMAIN", "thedevu101.uz")
 SITE_URL = env.str("SITE_URL", "https://thedevu101.uz")
+SITE_NAME = "thedevu101"
+
+# nginx terminates TLS and proxies over plain HTTP with X-Forwarded-Proto set
+# (see deploy/nginx.conf.sample). Without this, request.is_secure() is False
+# behind the proxy and every absolute URL Django builds (sitemap, feeds,
+# og:image, redirects) comes out as http://.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# ---------------------------------------------------------------------------
+# Analytics & search-console verification (all optional; empty = not rendered)
+# ---------------------------------------------------------------------------
+# Google Analytics 4 measurement id, e.g. G-XXXXXXXXXX
+GA_MEASUREMENT_ID = env.str("GA_MEASUREMENT_ID", "")
+# Yandex.Metrika counter number, e.g. 12345678
+YANDEX_METRIKA_ID = env.str("YANDEX_METRIKA_ID", "")
+# `content` of the <meta name="google-site-verification"> tag from Search Console
+GOOGLE_SITE_VERIFICATION = env.str("GOOGLE_SITE_VERIFICATION", "")
+# `content` of the <meta name="yandex-verification"> tag from Yandex.Webmaster
+YANDEX_VERIFICATION = env.str("YANDEX_VERIFICATION", "")
 
 # ---------------------------------------------------------------------------
 # Applications
@@ -83,6 +103,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "social_django.context_processors.backends",
                 "app_main.context_processors.site_meta",
+                "app_main.context_processors.analytics",
             ],
         },
     },
@@ -273,6 +294,27 @@ CKEDITOR_5_CONFIGS = {
         "properties": {"styles": "true", "startIndex": "true", "reversed": "true"},
     },
 }
+
+
+# ---------------------------------------------------------------------------
+# Django Debug Toolbar — только в разработке (DEBUG=1): панель SQL показывает
+# число запросов на страницу и сами запросы; в тестах и продакшене выключена.
+# ---------------------------------------------------------------------------
+def show_toolbar(request):
+    """Панель видна любому клиенту: в Docker адрес клиента — шлюз сети, а не 127.0.0.1,
+    поэтому стандартная проверка INTERNAL_IPS не подходит. Устанавливается она только при DEBUG=1"""
+    return True
+
+
+# DEBUG_TOOLBAR=0 отключает панель и при DEBUG=1 (например, для чистых скриншотов)
+DEBUG_TOOLBAR = env.bool("DEBUG_TOOLBAR", True)
+# manage.py test выставляет DEBUG=False уже после загрузки настроек: панель в тестах не нужна
+TESTING = sys.argv[1:2] == ["test"]
+
+if DEBUG and DEBUG_TOOLBAR and not TESTING:
+    INSTALLED_APPS.append("debug_toolbar")
+    MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
+    DEBUG_TOOLBAR_CONFIG = {"SHOW_TOOLBAR_CALLBACK": "PROJECT.settings.show_toolbar"}
 
 
 class CustomStorage(FileSystemStorage):
