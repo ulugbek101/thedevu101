@@ -14,10 +14,11 @@
       <div class="section-label !mb-4"><svg class="ic"><use href="#i-folder"/></svg>{% trans "Project" %}</div>
       <h1 class="font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{{ project.title }}</h1>
       {% if project.description %}<p class="mt-4 max-w-prose2 text-lg leading-relaxed text-ink2">{{ project.description }}</p>{% endif %}
-      <div class="mt-6 flex flex-wrap gap-3">
-        {% if project.link %}<a href="{{ project.link }}" target="_blank" rel="noopener" class="btn btn-primary"><svg class="ic text-base"><use href="#i-arrow"/></svg>{% trans "Visit website" %}</a>{% endif %}
-        {% if project.repo_link %}<a href="{{ project.repo_link }}" target="_blank" rel="noopener" class="btn btn-ghost"><svg class="ic text-base"><use href="#i-github"/></svg>{% trans "Source code" %}</a>{% endif %}
+      {% if project.repo_link %}
+      <div class="mt-6">
+        <a href="{{ project.repo_link }}" target="_blank" rel="noopener" class="btn btn-ghost"><svg class="ic text-base"><use href="#i-github"/></svg>{% trans "Source code" %}</a>
       </div>
+      {% endif %}
     </div>
 
     <aside class="rounded-2xl border border-line bg-paper2 p-5">
