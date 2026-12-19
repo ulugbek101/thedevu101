@@ -10,15 +10,21 @@
   <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {% for project in projects %}
     <article class="card group">
-      <div class="aspect-[16/10] overflow-hidden bg-paper3">
+      <a href="{{ project.get_absolute_url }}" class="block aspect-[16/10] overflow-hidden bg-paper3" aria-label="{{ project.title }}">
         {% if project.photo %}<img src="{{ project.photo.url }}" alt="{{ project.title }}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />{% endif %}
-      </div>
+      </a>
       <div class="flex flex-1 flex-col gap-2 p-5">
-        <h3 class="font-serif text-xl font-semibold tracking-tight">{{ project.title }}</h3>
+        <h3 class="font-serif text-xl font-semibold tracking-tight"><a href="{{ project.get_absolute_url }}" class="hover:text-accent">{{ project.title }}</a></h3>
         {% if project.description %}<p class="text-sm text-ink2 line-clamp-3">{{ project.description }}</p>{% endif %}
-        {% if project.link %}
-        <a href="{{ project.link }}" target="_blank" rel="noopener" class="mt-auto inline-flex items-center gap-1.5 pt-2 font-mono text-xs text-accent hover:underline">{% trans "Visit" %}<svg class="ic text-sm"><use href="#i-arrow"/></svg></a>
+        {% if project.technology_list %}
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          {% for tech in project.technology_list|slice:":4" %}<span class="tag-chip">{{ tech }}</span>{% endfor %}
+        </div>
         {% endif %}
+        <div class="mt-auto flex items-center justify-between gap-3 pt-2 font-mono text-xs">
+          <a href="{{ project.get_absolute_url }}" class="inline-flex items-center gap-1.5 text-accent hover:underline">{% trans "Details" %}<svg class="ic text-sm"><use href="#i-arrow"/></svg></a>
+          {% if project.link %}<a href="{{ project.link }}" target="_blank" rel="noopener" class="text-ink3 hover:text-accent hover:underline">{% trans "Visit" %}</a>{% endif %}
+        </div>
       </div>
     </article>
     {% endfor %}

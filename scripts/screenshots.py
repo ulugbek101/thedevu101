@@ -43,6 +43,7 @@ SHOTS = (
     ("posts", "/posts/", "light", None, True),
     ("post-detail", "/posts/running-django-projects-with-docker/", "light", None, True),
     ("projects", "/projects/", "light", None, True),
+    ("project-detail", "/projects/e-commerce-platform/", "light", None, True),
     ("work-history", "/work/", "dark", None, True),
     ("debug-toolbar-home", "/", "light", "toolbar", False),
     ("debug-toolbar-post", "/posts/running-django-projects-with-docker/", "light", "toolbar", False),
@@ -165,13 +166,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://127.0.0.1:8000")
     parser.add_argument("--out", default=str(ROOT / "docs" / "screenshots"))
+    parser.add_argument("names", nargs="*", help="only these shots, e.g. projects project-detail (default: all)")
     args = parser.parse_args()
+    shots = [shot for shot in SHOTS if not args.names or shot[0] in args.names]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
     browser = Browser()
     try:
-        for name, path, theme, action, full_page in SHOTS:
+        for name, path, theme, action, full_page in shots:
             browser.open(args.base + path, theme, args.base)
             if action == "toolbar":
                 opened = browser.evaluate(OPEN_TOOLBAR_JS)

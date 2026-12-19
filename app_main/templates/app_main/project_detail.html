@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+<article class="wrap py-12">
+  <nav aria-label="{% trans 'Breadcrumb' %}" class="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-ink3">
+    <a href="{% url 'index' %}" class="hover:text-accent">{% trans "Home" %}</a><span>/</span>
+    <a href="{% url 'portfolio' %}" class="hover:text-accent">{% trans "Projects" %}</a><span>/</span>
+    <span class="text-ink2">{{ project.title }}</span>
+  </nav>
+
+  <header class="grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start">
+    <div>
+      <div class="section-label !mb-4"><svg class="ic"><use href="#i-folder"/></svg>{% trans "Project" %}</div>
+      <h1 class="font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{{ project.title }}</h1>
+      {% if project.description %}<p class="mt-4 max-w-prose2 text-lg leading-relaxed text-ink2">{{ project.description }}</p>{% endif %}
+      <div class="mt-6 flex flex-wrap gap-3">
+        {% if project.link %}<a href="{{ project.link }}" target="_blank" rel="noopener" class="btn btn-primary"><svg class="ic text-base"><use href="#i-arrow"/></svg>{% trans "Visit website" %}</a>{% endif %}
+        {% if project.repo_link %}<a href="{{ project.repo_link }}" target="_blank" rel="noopener" class="btn btn-ghost"><svg class="ic text-base"><use href="#i-github"/></svg>{% trans "Source code" %}</a>{% endif %}
+      </div>
+    </div>
+
+    <aside class="rounded-2xl border border-line bg-paper2 p-5">
+      <dl class="flex flex-col gap-4 text-sm">
+        {% if project.link %}
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-[.1em] text-ink3">{% trans "Website" %}</dt>
+          <dd class="mt-1 break-all"><a href="{{ project.link }}" target="_blank" rel="noopener" class="text-accent hover:underline">{{ project.link|cut:"https://"|cut:"http://" }}</a></dd>
+        </div>
+        {% endif %}
+        {% if project.year %}
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-[.1em] text-ink3">{% trans "Year" %}</dt>
+          <dd class="mt-1">{{ project.year }}</dd>
+        </div>
+        {% endif %}
+        {% if project.role %}
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-[.1em] text-ink3">{% trans "Role" %}</dt>
+          <dd class="mt-1">{{ project.role }}</dd>
+        </div>
+        {% endif %}
+        {% if project.technology_list %}
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-[.1em] text-ink3">{% trans "Technologies" %}</dt>
+          <dd class="mt-2 flex flex-wrap gap-1.5">{% for tech in project.technology_list %}<span class="tag-chip">{{ tech }}</span>{% endfor %}</dd>
+        </div>
+        {% endif %}
+      </dl>
+    </aside>
+  </header>
+
+  {% if project.photo %}
+  <a href="{{ project.link|default:project.photo.url }}" {% if project.link %}target="_blank" rel="noopener"{% endif %} class="mt-10 block overflow-hidden rounded-2xl border border-line shadow-soft">
+    <img src="{{ project.photo.url }}" alt="{{ project.title }}" width="1280" height="800" fetchpriority="high" class="w-full object-cover" />
+  </a>
+  {% endif %}
+
+  {% if project.body or project.feature_list %}
+  <div class="mt-12 grid gap-10 lg:grid-cols-[1fr_320px]">
+    <section>
+      {% if project.body %}
+      <h2 class="mb-4 font-serif text-2xl font-semibold">{% trans "What was done" %}</h2>
+      <div class="prose-content max-w-prose2">{{ project.body|linebreaks }}</div>
+      {% endif %}
+    </section>
+    {% if project.feature_list %}
+    <section>
+      <h2 class="mb-4 font-serif text-2xl font-semibold">{% trans "Features" %}</h2>
+      <ul class="flex flex-col gap-2.5 text-sm text-ink2">
+        {% for feature in project.feature_list %}
+        <li class="flex items-start gap-2.5"><svg class="ic mt-0.5 shrink-0 text-base text-accent"><use href="#i-check"/></svg><span>{{ feature }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if project.images.all %}
+  <section class="mt-12">
+    <h2 class="mb-5 font-serif text-2xl font-semibold">{% trans "Screenshots" %}</h2>
+    <div class="grid gap-5 sm:grid-cols-2">
+      {% for shot in project.images.all %}
+      <figure class="card">
+        <a href="{{ shot.image.url }}" target="_blank" rel="noopener" class="block aspect-[16/10] overflow-hidden bg-paper3">
+          <img src="{{ shot.image.url }}" alt="{{ shot.caption|default:project.title }}" loading="lazy" class="h-full w-full object-cover object-top" />
+        </a>
+        {% if shot.caption %}<figcaption class="px-4 py-3 text-sm text-ink2">{{ shot.caption }}</figcaption>{% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="mt-12">
+    <a href="{% url 'portfolio' %}" class="inline-flex items-center gap-1.5 font-mono text-sm text-accent hover:underline">&larr; {% trans "All projects" %}</a>
+  </div>
+</article>
+{% endblock %}

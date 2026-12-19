@@ -15,6 +15,11 @@
       <image:loc>{{ SITE_URL }}{{ entry.poster.url }}</image:loc>
       <image:title>{{ entry.title }}</image:title>
     </image:image>
+    {% elif entry.photo %}
+    <image:image>
+      <image:loc>{{ SITE_URL }}{{ entry.photo.url }}</image:loc>
+      <image:title>{{ entry.title }}</image:title>
+    </image:image>
     {% endif %}{% endwith %}
   </url>
 {% endfor %}

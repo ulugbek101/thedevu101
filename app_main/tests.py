@@ -275,3 +275,106 @@ class AnalyticsTests(TestCase):
         self.assertContains(response, "https://mc.yandex.ru/metrika/tag.js?id=12345678")
         self.assertContains(response, "ym(12345678, 'init'")
         self.assertContains(response, '<noscript><div><img src="https://mc.yandex.ru/watch/12345678"')
+
+
+def demo_project(title="AZIYA PROM TORG", **extra):
+    """Проект с обложкой (путь к файлу, без записи на диск) и двумя скриншотами
+
+    Пример: demo_project("HITIUM", year=2025) -> /projects/hitium/ с галереей из 2 картинок
+    """
+    from .models import Project, ProjectImage
+
+    fields = dict(
+        link="https://example.com", description_uz="Qisqa tavsif", description_ru="Краткое описание",
+        description_en="Short summary", body_en="First paragraph.\n\nSecond paragraph.", features_en="Catalog\nChat",
+        technologies="Django, PostgreSQL, Tailwind", role_en="Back-end and front-end", year=2025,
+    )
+    fields.update(extra)
+    project = Project(title=title, **fields)
+    project.photo.name = "project-photos/cover.jpg"
+    project.save()
+    for n in range(2):
+        shot = ProjectImage(project=project, caption_en=f"Screen {n}", order=n)
+        shot.image.name = f"project-screens/shot-{n}.jpg"
+        shot.save()
+    return project
+
+
+class ProjectPageTests(TestCase):
+    """Проверяет страницу проекта: адрес, языки, SEO-теги, JSON-LD, sitemap"""
+
+    def setUp(self):
+        translation.activate(settings.LANGUAGE_CODE)
+        self.addCleanup(translation.deactivate)
+
+    def test_slug_is_built_from_title(self):
+        """Пустой slug берётся из названия; у проекта без латиницы — из id"""
+        project = demo_project()
+        self.assertEqual(project.slug, "aziya-prom-torg")
+        self.assertEqual(project.get_absolute_url(), "/projects/aziya-prom-torg/")
+        cyrillic = demo_project("Проект")
+        self.assertTrue(cyrillic.slug.startswith("project-"))
+
+    def test_list_links_to_detail_page(self):
+        """Карточка в списке ведёт на страницу проекта картинкой и заголовком, технологии — чипами"""
+        project = demo_project()
+        body = self.client.get(reverse("portfolio")).content.decode()
+        self.assertEqual(body.count(f'href="{project.get_absolute_url()}"'), 3)
+        self.assertIn("Django", body)
+
+    def test_detail_page_in_every_language(self):
+        """/projects/<slug>/ открывается на uz, /ru/ и /en/ с переводом описания"""
+        demo_project()
+        for prefix, expected in (("", "Qisqa tavsif"), ("/ru", "Краткое описание"), ("/en", "Short summary")):
+            with self.subTest(prefix=prefix):
+                response = self.client.get(f"{prefix}/projects/aziya-prom-torg/")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(expected, response.content.decode())
+        self.assertEqual(self.client.get("/projects/missing/").status_code, 404)
+
+    def test_detail_page_shows_details_and_gallery(self):
+        """На странице: абзацы «что сделано», список возможностей, технологии, год, роль, скриншоты"""
+        body = self.client.get("/en/projects/aziya-prom-torg/").content.decode() if demo_project() else ""
+        for text in ("<p>First paragraph.</p>", "Catalog", "Chat", "PostgreSQL", "2025", "Back-end and front-end",
+                     "/media/project-screens/shot-0.jpg", "Screen 1", 'href="https://example.com"'):
+            self.assertIn(text, body)
+
+    def test_detail_page_seo_tags(self):
+        """canonical и hreflang на все языки, og:image — обложка на SITE_URL, JSON-LD с CreativeWork и крошками"""
+        project = demo_project()
+        body = self.client.get("/ru/projects/aziya-prom-torg/").content.decode()
+        site = settings.SITE_URL
+        self.assertIn(f'<link rel="canonical" href="{site}/ru/projects/aziya-prom-torg/" />', body)
+        self.assertIn(f'hreflang="uz" href="{site}/projects/aziya-prom-torg/"', body)
+        self.assertIn(f'hreflang="en" href="{site}/en/projects/aziya-prom-torg/"', body)
+        self.assertIn(f'hreflang="x-default" href="{site}/projects/aziya-prom-torg/"', body)
+        self.assertIn(f'<meta property="og:image" content="{site}/media/project-photos/cover.jpg" />', body)
+        self.assertIn('<meta property="og:title" content="AZIYA PROM TORG — Проекты — Ulugbek Umaraliyev" />', body)
+        self.assertIn('<meta name="description" content="Краткое описание" />', body)
+        self.assertIn('"@type": "CreativeWork"', body)
+        self.assertIn('"keywords": ["Django", "PostgreSQL", "Tailwind"]', body)
+        self.assertIn(f'"image": ["{site}/media/project-photos/cover.jpg", "{site}/media/project-screens/shot-0.jpg"', body)
+        self.assertIn('"@type": "BreadcrumbList"', body)
+        self.assertIn('"name": "Проекты"', body)
+        self.assertIn(f'"item": "{site}/ru/projects/aziya-prom-torg/"', body)
+        self.assertIn('"dateCreated": "2025"', body)
+        self.assertIn('"url": "https://example.com"', body)
+        self.assertEqual(project.get_absolute_url(), "/ru/projects/aziya-prom-torg/")
+
+    def test_sitemap_lists_projects_with_cover(self):
+        """В sitemap страница проекта на трёх языках с обложкой как image:loc, у /projects/ есть lastmod"""
+        demo_project()
+        body = self.client.get("/sitemap.xml").content.decode()
+        site = settings.SITE_URL
+        self.assertIn(f"<loc>{site}/projects/aziya-prom-torg/</loc>", body)
+        self.assertIn(f"<loc>{site}/ru/projects/aziya-prom-torg/</loc>", body)
+        self.assertIn(f'hreflang="x-default" href="{site}/projects/aziya-prom-torg/"', body)
+        self.assertIn(f"<image:loc>{site}/media/project-photos/cover.jpg</image:loc>", body)
+        self.assertIn("<image:title>AZIYA PROM TORG</image:title>", body)
+        self.assertRegex(body, rf"<loc>{site}/projects/</loc>\s*<lastmod>")
+
+    def test_detail_query_count_is_constant(self):
+        """Страница проекта: проект + галерея = 2 запроса при любом числе скриншотов"""
+        demo_project()
+        with self.assertNumQueries(2):
+            self.client.get("/projects/aziya-prom-torg/")

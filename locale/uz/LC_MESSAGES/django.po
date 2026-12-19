@@ -1206,3 +1206,93 @@ msgstr "Ulug'bek Umaraliyevdan so'nggi yangiliklar va yangilanishlar."
 #: app_main/templatetags/site_extras.py
 msgid "Home"
 msgstr "Bosh sahifa"
+
+msgid "Details"
+msgstr "Batafsil"
+
+msgid "Project"
+msgstr "Loyiha"
+
+msgid "Visit website"
+msgstr "Saytni ochish"
+
+msgid "Source code"
+msgstr "Manba kodi"
+
+msgid "Website"
+msgstr "Sayt"
+
+msgid "Year"
+msgstr "Yil"
+
+msgid "Role"
+msgstr "Rol"
+
+msgid "Technologies"
+msgstr "Texnologiyalar"
+
+msgid "What was done"
+msgstr "Nima qilindi"
+
+msgid "Features"
+msgstr "Imkoniyatlar"
+
+msgid "Screenshots"
+msgstr "Skrinshotlar"
+
+msgid "All projects"
+msgstr "Barcha loyihalar"
+
+msgid "Breadcrumb"
+msgstr "Navigatsiya"
+
+msgid "Content"
+msgstr "Mazmun"
+
+msgid "source code"
+msgstr "manba kodi"
+
+msgid "what was done"
+msgstr "nima qilindi"
+
+msgid "features"
+msgstr "imkoniyatlar"
+
+msgid "technologies"
+msgstr "texnologiyalar"
+
+msgid "role"
+msgstr "rol"
+
+msgid "year"
+msgstr "yil"
+
+msgid "image"
+msgstr "rasm"
+
+msgid "caption"
+msgstr "izoh"
+
+msgid "project image"
+msgstr "loyiha rasmi"
+
+msgid "project images"
+msgstr "loyiha rasmlari"
+
+msgid "Address of the project page; filled from the title when empty. Same in every language."
+msgstr "Loyiha sahifasi manzili; bo'sh bo'lsa, nomidan to'ldiriladi. Barcha tillar uchun bir xil."
+
+msgid "Short summary: shown on the card, in search results and when the link is shared."
+msgstr "Qisqa tavsif: kartochkada, qidiruv natijalarida va havola ulashilganda ko'rinadi."
+
+msgid "The full story: separate paragraphs with an empty line."
+msgstr "To'liq hikoya: abzatslarni bo'sh qator bilan ajrating."
+
+msgid "What the site has — one feature per line."
+msgstr "Saytda nima bor — har bir qatorda bitta imkoniyat."
+
+msgid "Comma-separated, for example: Django, PostgreSQL, Tailwind."
+msgstr "Vergul bilan, masalan: Django, PostgreSQL, Tailwind."
+
+msgid "For example: design, back-end and deployment."
+msgstr "Masalan: dizayn, backend va joylashtirish."

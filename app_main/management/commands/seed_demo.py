@@ -18,7 +18,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from PIL import Image, ImageDraw, ImageFont
 
-from app_main.models import Project
+from app_main.models import Project, ProjectImage
 from app_users.models import Review
 from content.models import Comment, News, Post, Tag
 
@@ -65,6 +65,12 @@ PROJECTS = (
      "https://example.com/news"),
     ("Real-time chat", "WebSocket asosidagi messenjer", "Мессенджер на WebSocket", "WebSocket-based messenger", ""),
     ("Analytics dashboard", "Sotuvlar bo'yicha hisobotlar", "Отчёты по продажам", "Sales reporting dashboard", ""),
+)
+
+PROJECT_DETAILS = (
+    ("Django, PostgreSQL, Tailwind, Docker", 2025),
+    ("Python, aiogram, Redis", 2024),
+    ("Django, Channels, PostgreSQL", 2024),
 )
 
 REVIEWERS = (
@@ -185,12 +191,23 @@ class Command(BaseCommand):
         for index, (title, uz, ru, en, link) in enumerate(PROJECTS):
             if Project.objects.filter(title=title).exists():
                 continue
+            technologies, year = PROJECT_DETAILS[index % len(PROJECT_DETAILS)]
             project = Project(
                 title=title, link=link, description_uz=uz, description_ru=ru, description_en=en,
-                is_featured=index < 4, order=index,
+                body_uz=f"{uz}.\n\nLoyiha dizayndan joylashtirishgacha bajarildi.",
+                body_ru=f"{ru}.\n\nПроект выполнен от дизайна до развёртывания.",
+                body_en=f"{en}.\n\nThe project was delivered from design to deployment.",
+                features_uz="Admin panel\nUch til\nMobil versiya", features_ru="Админ-панель\nТри языка\nМобильная версия",
+                features_en="Admin panel\nThree languages\nMobile layout",
+                technologies=technologies, year=year, role_uz="Backend va frontend", role_ru="Бэкенд и фронтенд",
+                role_en="Back-end and front-end", is_featured=index < 4, order=index,
             )
             project.photo.save(f"{slugify(title)}.jpg", make_image(title, (1200, 750), PALETTE[(index + 2) % len(PALETTE)]), save=False)
             project.save()
+            for n, caption in enumerate(("Home page", "Admin panel")):
+                shot = ProjectImage(project=project, caption_en=caption, caption_ru=caption, caption_uz=caption, order=n)
+                shot.image.save(f"{slugify(title)}-{n}.jpg", make_image(f"{title}: {caption}", (1200, 750), PALETTE[(index + n + 3) % len(PALETTE)]), save=False)
+                shot.save()
 
     def create_reviews(self, users):
         for index, (username, _first, _last, address, rate, body) in enumerate(REVIEWERS):

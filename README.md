@@ -21,9 +21,13 @@ All screenshots are taken from a local instance filled with demo data
 | --- | --- |
 | ![Posts list with tags and search](docs/screenshots/posts.webp) | ![Post detail with threaded comments](docs/screenshots/post-detail.webp) |
 
-| Projects | Work history (dark) | Home in Russian |
-| --- | --- | --- |
-| ![Projects grid](docs/screenshots/projects.webp) | ![Work history timeline](docs/screenshots/work-history.webp) | ![Home page in Russian](docs/screenshots/home-ru.webp) |
+| Projects | Project page |
+| --- | --- |
+| ![Projects grid](docs/screenshots/projects.webp) | ![Project page with details, technologies and screenshots](docs/screenshots/project-detail.webp) |
+
+| Work history (dark) | Home in Russian |
+| --- | --- |
+| ![Work history timeline](docs/screenshots/work-history.webp) | ![Home page in Russian](docs/screenshots/home-ru.webp) |
 
 ## Quick start with Docker (recommended)
 

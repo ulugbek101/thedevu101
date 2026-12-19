@@ -4,6 +4,8 @@ from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
+from app_main.models import Project
+
 from .models import News, Post
 
 
@@ -50,6 +52,17 @@ class NewsSitemap(EntrySitemap):
     model = News
 
 
+class ProjectSitemap(SiteSitemap):
+    changefreq = "monthly"
+    priority = 0.7
+
+    def items(self):
+        return Project.objects.all()
+
+    def lastmod(self, obj):
+        return obj.updated
+
+
 def latest_update(*models):
     """Дата последнего изменения среди опубликованных записей указанных моделей или None
 
@@ -57,7 +70,10 @@ def latest_update(*models):
     """
     latest = None
     for model in models:
-        entry = model.objects.filter(is_published=True).order_by("-updated").first()
+        queryset = model.objects.all()
+        if any(field.name == "is_published" for field in model._meta.fields):
+            queryset = queryset.filter(is_published=True)
+        entry = queryset.order_by("-updated").first()
         if entry is not None and (latest is None or entry.updated > latest):
             latest = entry.updated
     return latest
@@ -71,7 +87,7 @@ class StaticSitemap(SiteSitemap):
         ("index", 1.0, (Post, News)),
         ("content:post_list", 0.9, (Post,)),
         ("content:news_list", 0.9, (News,)),
-        ("portfolio", 0.7, ()),
+        ("portfolio", 0.7, (Project,)),
         ("work_history", 0.6, ()),
     )
 
@@ -98,4 +114,5 @@ sitemaps = {
     "static": StaticSitemap,
     "posts": PostSitemap,
     "news": NewsSitemap,
+    "projects": ProjectSitemap,
 }

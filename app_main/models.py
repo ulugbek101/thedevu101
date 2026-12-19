@@ -1,6 +1,8 @@
 import uuid
 
 from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -8,11 +10,33 @@ from django.utils.translation import ngettext
 
 
 class Project(models.Model):
-    """A portfolio project / achievement to showcase."""
+    """A portfolio project with its own detail page (/projects/<slug>/)."""
 
     title = models.CharField(_("title"), max_length=255, unique=True)
+    slug = models.SlugField(
+        _("slug"), max_length=255, unique=True, blank=True,
+        help_text=_("Address of the project page; filled from the title when empty. Same in every language."),
+    )
     link = models.URLField(_("link"), max_length=255, blank=True)
-    description = models.TextField(_("description"), null=True, blank=True)
+    repo_link = models.URLField(_("source code"), max_length=255, blank=True)
+    description = models.TextField(
+        _("description"), null=True, blank=True,
+        help_text=_("Short summary: shown on the card, in search results and when the link is shared."),
+    )
+    body = models.TextField(
+        _("what was done"), blank=True,
+        help_text=_("The full story: separate paragraphs with an empty line."),
+    )
+    features = models.TextField(
+        _("features"), blank=True,
+        help_text=_("What the site has — one feature per line."),
+    )
+    technologies = models.CharField(
+        _("technologies"), max_length=255, blank=True,
+        help_text=_("Comma-separated, for example: Django, PostgreSQL, Tailwind."),
+    )
+    role = models.CharField(_("role"), max_length=255, blank=True, help_text=_("For example: design, back-end and deployment."))
+    year = models.PositiveSmallIntegerField(_("year"), null=True, blank=True)
     photo = models.ImageField(_("photo"), upload_to="project-photos/")
 
     is_featured = models.BooleanField(_("featured"), default=False)
@@ -29,6 +53,49 @@ class Project(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = self.build_slug()
+        super().save(*args, **kwargs)
+
+    def build_slug(self):
+        """Slug from the title, or from the id when the title has no Latin letters
+
+        Пример: "AZIYA PROM TORG" -> "aziya-prom-torg"
+        """
+        return slugify(self.title, allow_unicode=False) or f"project-{str(self.id)[:8]}"
+
+    def get_absolute_url(self):
+        return reverse("project_detail", kwargs={"slug": self.slug})
+
+    @property
+    def technology_list(self):
+        return [item.strip() for item in (self.technologies or "").split(",") if item.strip()]
+
+    @property
+    def feature_list(self):
+        return [line.strip() for line in (self.features or "").splitlines() if line.strip()]
+
+
+class ProjectImage(models.Model):
+    """A screenshot in the gallery of a project page."""
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="images", verbose_name=_("project"))
+    image = models.ImageField(_("image"), upload_to="project-screens/")
+    caption = models.CharField(_("caption"), max_length=255, blank=True)
+    order = models.PositiveIntegerField(_("order"), default=0)
+
+    id = models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("order", "created")
+        verbose_name = _("project image")
+        verbose_name_plural = _("project images")
+
+    def __str__(self):
+        return self.caption or self.image.name
 
 
 class Job(models.Model):

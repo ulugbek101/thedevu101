@@ -94,6 +94,9 @@ def jsonld(context):
     entry = context.get("entry")
     if entry is not None and context.get("og_type") == "article":
         graph.extend(_article_graph(context, entry, language, person_id, site_url))
+    project = context.get("project")
+    if project is not None:
+        graph.extend(_project_graph(context, project, language, person_id, site_url))
 
     data = {"@context": "https://schema.org", "@graph": graph}
     # "</" внутри строки закрыл бы тег <script>: экранируем, как делает json_script
@@ -145,6 +148,51 @@ def _article_graph(context, entry, language, person_id, site_url):
         ],
     }
     return [article, breadcrumbs]
+
+
+def _project_graph(context, project, language, person_id, site_url):
+    """Узлы CreativeWork и BreadcrumbList для страницы проекта
+
+    Пример: /projects/hitium/ -> CreativeWork с url сайта проекта, обложкой, технологиями
+    как keywords и хлебные крошки Главная > Проекты > HITIUM
+    """
+    canonical = _absolute(context.get("canonical") or project.get_absolute_url())
+    work = {
+        "@type": "CreativeWork",
+        "@id": f"{canonical}#project",
+        "mainEntityOfPage": canonical,
+        "name": project.title,
+        "description": project.description or "",
+        "inLanguage": language,
+        "author": {"@id": person_id},
+        "creator": {"@id": person_id},
+        "isPartOf": {"@id": f"{site_url}/#website"},
+    }
+    if project.link:
+        work["url"] = project.link
+        work["sameAs"] = [project.link]
+    if project.year:
+        work["dateCreated"] = str(project.year)
+    if project.updated:
+        work["dateModified"] = project.updated.isoformat()
+    images = []
+    if context.get("og_image_url"):
+        images.append(context["og_image_url"])
+    images.extend(_absolute(shot.image.url) for shot in project.images.all())
+    if images:
+        work["image"] = images
+    if project.technology_list:
+        work["keywords"] = project.technology_list
+
+    breadcrumbs = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": gettext("Home"), "item": f"{site_url}/"},
+            {"@type": "ListItem", "position": 2, "name": gettext("Projects"), "item": _absolute(reverse("portfolio"))},
+            {"@type": "ListItem", "position": 3, "name": project.title, "item": canonical},
+        ],
+    }
+    return [work, breadcrumbs]
 
 
 @register.filter

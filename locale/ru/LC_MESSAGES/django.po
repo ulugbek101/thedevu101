@@ -1203,3 +1203,93 @@ msgstr "Последние новости и обновления от Улуг�
 #: app_main/templatetags/site_extras.py
 msgid "Home"
 msgstr "Главная"
+
+msgid "Details"
+msgstr "Подробнее"
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Visit website"
+msgstr "Открыть сайт"
+
+msgid "Source code"
+msgstr "Исходный код"
+
+msgid "Website"
+msgstr "Сайт"
+
+msgid "Year"
+msgstr "Год"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Technologies"
+msgstr "Технологии"
+
+msgid "What was done"
+msgstr "Что было сделано"
+
+msgid "Features"
+msgstr "Возможности"
+
+msgid "Screenshots"
+msgstr "Скриншоты"
+
+msgid "All projects"
+msgstr "Все проекты"
+
+msgid "Breadcrumb"
+msgstr "Навигация"
+
+msgid "Content"
+msgstr "Содержимое"
+
+msgid "source code"
+msgstr "исходный код"
+
+msgid "what was done"
+msgstr "что было сделано"
+
+msgid "features"
+msgstr "возможности"
+
+msgid "technologies"
+msgstr "технологии"
+
+msgid "role"
+msgstr "роль"
+
+msgid "year"
+msgstr "год"
+
+msgid "image"
+msgstr "изображение"
+
+msgid "caption"
+msgstr "подпись"
+
+msgid "project image"
+msgstr "изображение проекта"
+
+msgid "project images"
+msgstr "изображения проекта"
+
+msgid "Address of the project page; filled from the title when empty. Same in every language."
+msgstr "Адрес страницы проекта; заполняется из названия, если пусто. Одинаковый для всех языков."
+
+msgid "Short summary: shown on the card, in search results and when the link is shared."
+msgstr "Краткое описание: на карточке, в результатах поиска и при публикации ссылки."
+
+msgid "The full story: separate paragraphs with an empty line."
+msgstr "Полный рассказ: абзацы разделяйте пустой строкой."
+
+msgid "What the site has — one feature per line."
+msgstr "Что есть на сайте — по одной возможности в строке."
+
+msgid "Comma-separated, for example: Django, PostgreSQL, Tailwind."
+msgstr "Через запятую, например: Django, PostgreSQL, Tailwind."
+
+msgid "For example: design, back-end and deployment."
+msgstr "Например: дизайн, бэкенд и развёртывание."

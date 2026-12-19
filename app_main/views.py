@@ -1,4 +1,5 @@
-from django.shortcuts import render
+from django.conf import settings
+from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 
 from app_users.forms import ReviewForm
@@ -30,6 +31,19 @@ def portfolio(request):
         "meta_description": _("Web apps, Telegram bots and other projects built by Ulugbek Umaraliyev."),
     }
     return render(request, "app_main/portfolio.html", context)
+
+
+def project_detail(request, slug):
+    # Галерея нужна в шаблоне и в JSON-LD: тянем её одним запросом вместе с проектом
+    project = get_object_or_404(Project.objects.prefetch_related("images"), slug=slug)
+    context = {
+        "project": project,
+        "meta_title": f"{project.title} — {_('Projects')} — Ulugbek Umaraliyev",
+        "meta_description": project.description or _("Web apps, Telegram bots and other projects built by Ulugbek Umaraliyev."),
+        "og_image_url": f"{settings.SITE_URL.rstrip('/')}{project.photo.url}" if project.photo else None,
+        "canonical": project.get_absolute_url(),
+    }
+    return render(request, "app_main/project_detail.html", context)
 
 
 def work_history(request):
