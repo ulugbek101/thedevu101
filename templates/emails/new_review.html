@@ -1,8 +1,8 @@
 {% extends 'emails/base.html' %}
 {% load i18n %}
 
-{% block subject %}{% blocktrans with name=review.user.display_name %}New review from {{ name }}{% endblocktrans %}{% endblock %}
-{% block preheader %}{% blocktrans with name=review.user.display_name %}{{ name }} left a {{ stars }} review — awaiting your approval.{% endblocktrans %}{% endblock %}
+{% block subject %}{% blocktrans with name=review.author_name %}New review from {{ name }}{% endblocktrans %}{% endblock %}
+{% block preheader %}{% blocktrans with name=review.author_name %}{{ name }} left a {{ stars }} review — awaiting your approval.{% endblocktrans %}{% endblock %}
 
 {% block body %}
 <h1 style="margin:0 0 6px; font-size:22px; font-weight:700; letter-spacing:-0.4px; color:#14171c;">{% trans "New review" %}</h1>
@@ -10,9 +10,9 @@
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #eceeeb; border-radius:12px; overflow:hidden; font-size:14px;">
   <tr><td style="padding:12px 16px; background-color:#fafbfa; color:#6b7280; width:120px; border-bottom:1px solid #eceeeb;">{% trans "From" %}</td>
-      <td style="padding:12px 16px; border-bottom:1px solid #eceeeb; color:#14171c;">{{ review.user.display_name }} &lt;{{ review.user.email|default:"—" }}&gt;</td></tr>
-  <tr><td style="padding:12px 16px; background-color:#fafbfa; color:#6b7280; border-bottom:1px solid #eceeeb;">{% trans "Location" %}</td>
-      <td style="padding:12px 16px; border-bottom:1px solid #eceeeb; color:#14171c;">{{ review.address }}</td></tr>
+      <td style="padding:12px 16px; border-bottom:1px solid #eceeeb; color:#14171c;">{{ review.author_name }} &lt;{{ review.user.email|default:"—" }}&gt;</td></tr>
+  <tr><td style="padding:12px 16px; background-color:#fafbfa; color:#6b7280; border-bottom:1px solid #eceeeb;">{% trans "Phone" %}</td>
+      <td style="padding:12px 16px; border-bottom:1px solid #eceeeb; color:#14171c;">{{ review.phone_display|default:"—" }}</td></tr>
   <tr><td style="padding:12px 16px; background-color:#fafbfa; color:#6b7280; border-bottom:1px solid #eceeeb;">{% trans "Rating" %}</td>
       <td style="padding:12px 16px; border-bottom:1px solid #eceeeb; color:#b7791f; font-size:16px;">{{ stars }} <span style="color:#6b7280; font-size:13px;">({{ review.rate }}/5)</span></td></tr>
   <tr><td style="padding:12px 16px; background-color:#fafbfa; color:#6b7280;">{% trans "When" %}</td>

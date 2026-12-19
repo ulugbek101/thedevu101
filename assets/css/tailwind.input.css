@@ -130,3 +130,19 @@
   .prose-content pre { @apply my-5 overflow-x-auto rounded-xl bg-paper3 p-4 font-mono text-sm; }
   .prose-content blockquote { @apply my-5 border-l-2 border-accent pl-4 italic text-ink2; }
 }
+
+/* intl-tel-input (review phone field): map the widget onto our theme tokens.
+   Kept outside @layer so Tailwind never purges these selectors. */
+.iti {
+  width: 100%;
+  --iti-border-color: var(--line-2);
+  --iti-country-selector-bg: var(--paper);
+  --iti-hover-color: var(--paper-3);
+  --iti-icon-color: var(--ink-3);
+}
+.iti__country-selector { color: var(--ink); border-radius: 12px; }
+.iti--inline-country-selector .iti__country-selector { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); }
+.iti__search-input { background: var(--paper-2); color: var(--ink); }
+.iti__search-input:focus { outline: none; }
+.iti__dial-code { color: var(--ink-3); }
+.iti__selected-country-primary { border-radius: 10px 0 0 10px; }

@@ -1,3 +1,6 @@
+import re
+
+import phonenumbers
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
@@ -7,20 +10,49 @@ from . import models
 
 User = get_user_model()
 
+PHONE_CHARS = re.compile(r"\+[0-9][0-9 ().\-]{4,30}")
+
 
 class ReviewForm(forms.ModelForm):
+    """Public review form: name and phone are required, the phone must be a real number."""
+
     class Meta:
         model = models.Review
-        fields = ['address', 'profile_photo', 'rate', 'body']
-        widgets = {
-            'address': forms.TextInput(attrs={
-                'class': 'name',
-                'placeholder': 'Ex: Brooklyn, NY, USA',
-            }),
-            'body': forms.Textarea(attrs={
-                'placeholder': 'Some very cool review here ...'
-            })
-        }
+        fields = ["full_name", "phone", "rate", "body"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["phone"].required = True
+
+    def clean_full_name(self):
+        name = " ".join(self.cleaned_data["full_name"].split())
+        if len(name) < 2 or not any(ch.isalpha() for ch in name):
+            raise forms.ValidationError(_("Enter your full name."))
+        return name
+
+    def clean_phone(self):
+        raw = self.cleaned_data["phone"].strip()
+        # Only "+", digits and common separators: phonenumbers would otherwise
+        # happily turn vanity letters into digits.
+        if not PHONE_CHARS.fullmatch(raw):
+            raise forms.ValidationError(
+                _("Enter the phone number in international format, starting with the country code, e.g. +998 90 123 45 67.")
+            )
+        try:
+            number = phonenumbers.parse(raw, None)
+        except phonenumbers.NumberParseException:
+            raise forms.ValidationError(
+                _("Enter the phone number in international format, starting with the country code, e.g. +998 90 123 45 67.")
+            )
+        if not phonenumbers.is_valid_number(number):
+            raise forms.ValidationError(_("This phone number does not look valid for its country."))
+        return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
+
+    def clean_body(self):
+        body = self.cleaned_data["body"].strip()
+        if not body:
+            raise forms.ValidationError(_("Write a few words about your experience."))
+        return body
 
 
 class RegistrationForm(UserCreationForm):

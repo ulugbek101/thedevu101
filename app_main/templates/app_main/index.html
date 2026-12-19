@@ -1,6 +1,10 @@
 {% extends 'base.html' %}
 {% load i18n static site_extras %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'vendor/intl-tel-input/css/intlTelInput.min.css' %}" />
+{% endblock %}
+
 {% block content %}
 <!-- Hero -->
 <section class="wrap grid items-center gap-14 py-20 md:grid-cols-[1.35fr_.95fr]">
@@ -79,13 +83,9 @@
     <div id="reviews-grid" class="grid gap-5 md:grid-cols-2">
       {% for review in reviews %}
       <figure data-review-card class="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-6 shadow-soft {% if forloop.counter0 >= 5 %}hidden{% endif %}">
-        <div class="flex items-center gap-3">
-          {% if review.photo_url %}<img src="{{ review.photo_url }}" alt="{{ review.user.display_name }}" class="h-11 w-11 rounded-full object-cover" />{% else %}<div class="grid h-11 w-11 place-items-center rounded-full bg-accentSoft font-mono text-sm font-bold text-accentInk">{{ review.user.initials }}</div>{% endif %}
-          <figcaption>
-            <div class="text-[15px] font-semibold">{{ review.user.display_name }}</div>
-            <div class="inline-flex items-center gap-1 font-mono text-[11.5px] text-ink3"><svg class="ic text-[13px]"><use href="#i-place"/></svg>{{ review.address }}{% if review.country_flag %} <img src="{{ review.country_flag.url }}" class="ml-1 h-3 inline" alt="">{% endif %}</div>
-          </figcaption>
-          <div class="ml-auto inline-flex text-amber">{% for on in review.rate|stars %}<svg class="ic text-[15px]"><use href="{% if on %}#i-star{% else %}#i-star-o{% endif %}"/></svg>{% endfor %}</div>
+        <div class="flex items-start justify-between gap-3">
+          <figcaption class="text-[15px] font-semibold">{{ review.author_name }}</figcaption>
+          <div class="inline-flex shrink-0 text-amber" aria-label="{{ review.rate }}/5">{% for on in review.rate|stars %}<svg class="ic text-[15px]"><use href="{% if on %}#i-star{% else %}#i-star-o{% endif %}"/></svg>{% endfor %}</div>
         </div>
         <blockquote class="text-[14.5px] text-ink2 whitespace-pre-line">{{ review.body }}</blockquote>
       </figure>
@@ -106,12 +106,23 @@
     <div class="mt-10 rounded-2xl border border-line bg-paper p-6 shadow-soft md:mx-auto md:w-1/2">
       <h3 class="mb-4 font-serif text-xl font-semibold">{% trans "Leave a review" %}</h3>
       {% if user.is_authenticated %}
-      <form method="post" action="{% url 'create_review' %}" enctype="multipart/form-data" class="grid gap-4">
+      <form method="post" action="{% url 'create_review' %}" id="review-form" class="grid gap-4" novalidate>
         {% csrf_token %}
-        <label class="text-sm">{% trans "Your location" %}
-          <input type="text" name="address" required placeholder="{% trans 'Ex: Tashkent, UZ' %}" class="field mt-1" /></label>
-        <div class="text-sm">{% trans "Rating" %}
-          <div id="star-rating" class="mt-1 inline-flex items-center gap-1 text-amber" data-rate="5">
+        <label class="text-sm">{% trans "Full name" %}
+          <input type="text" name="full_name" required maxlength="120" autocomplete="name" value="{{ user.get_full_name }}"
+                 placeholder="{% trans 'Ex: Aziz Karimov' %}" class="field mt-1" /></label>
+        <div class="text-sm">
+          <label for="review-phone">{% trans "Phone number" %}</label>
+          <div class="mt-1">
+            <input type="tel" name="phone" id="review-phone" required autocomplete="tel" inputmode="tel"
+                   placeholder="+998 90 123 45 67" class="field"
+                   data-invalid="{% trans 'Enter a valid phone number.' %}" />
+          </div>
+          <p class="mt-1 font-mono text-[11.5px] text-ink3">{% trans "Your phone is only visible to the site owner." %}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span id="rating-label">{% trans "Rating" %}</span>
+          <div id="star-rating" class="inline-flex items-center gap-1 text-amber" data-rate="5" role="group" aria-labelledby="rating-label">
             <input type="hidden" name="rate" value="5" />
             {% for i in "12345" %}
             <button type="button" data-value="{{ i }}" aria-label="{{ i }}"
@@ -121,10 +132,8 @@
             {% endfor %}
           </div>
         </div>
-        <label class="text-sm">{% trans "Profile photo (optional)" %}
-          <input type="file" name="profile_photo" accept="image/*" class="field mt-1" /></label>
         <label class="text-sm">{% trans "Your review" %}
-          <textarea name="body" rows="3" required placeholder="{% trans 'Share your experience…' %}" class="field mt-1"></textarea></label>
+          <textarea name="body" rows="5" required placeholder="{% trans 'Share your experience…' %}" class="field mt-1 resize-none"></textarea></label>
         <button type="submit" class="btn btn-primary w-full"><svg class="ic text-base"><use href="#i-send"/></svg>{% trans "Submit review" %}</button>
       </form>
       <p class="mt-3 font-mono text-xs text-ink3">{% trans "Reviews appear after approval." %}</p>
@@ -137,6 +146,7 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if user.is_authenticated %}<script src="{% static 'vendor/intl-tel-input/js/intlTelInputWithUtils.min.js' %}"></script>{% endif %}
 <script>
 (function () {
   // Progressive "Show more" — reveal the next batch of hidden review cards.
@@ -183,6 +193,35 @@
       paint(parseInt(widget.dataset.rate, 10) || 0);
     });
     paint(parseInt(widget.dataset.rate, 10) || 5);
+  }
+
+  // Phone field: country flag + as-you-type formatting; the server re-validates.
+  var phone = document.getElementById("review-phone");
+  if (phone && window.intlTelInput) {
+    var iti = window.intlTelInput(phone, {
+      initialCountry: "uz",
+      countryOrder: ["uz", "ru", "kz", "kg", "tj", "tm", "us"],
+      nationalMode: false,
+      separateDialCode: false,
+      formatAsYouType: true,
+      strictMode: true,
+      validationNumberTypes: null
+    });
+    phone.addEventListener("input", function () { phone.setCustomValidity(""); });
+    phone.form.addEventListener("submit", function (event) {
+      if (!phone.form.checkValidity()) {
+        event.preventDefault();
+        phone.form.reportValidity();
+        return;
+      }
+      if (!iti.isValidNumber()) {
+        event.preventDefault();
+        phone.setCustomValidity(phone.dataset.invalid || "Invalid phone number");
+        phone.reportValidity();
+        return;
+      }
+      phone.value = iti.getNumber();
+    });
   }
 })();
 </script>

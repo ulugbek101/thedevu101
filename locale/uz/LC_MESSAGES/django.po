@@ -1305,3 +1305,39 @@ msgstr "Keyingi"
 
 msgid "Screenshot viewer"
 msgstr "Skrinshotlarni ko'rish"
+
+msgid "Full name"
+msgstr "To'liq ism"
+
+msgid "Ex: Aziz Karimov"
+msgstr "Masalan: Aziz Karimov"
+
+msgid "Phone number"
+msgstr "Telefon raqami"
+
+msgid "full name"
+msgstr "to'liq ism"
+
+msgid "phone number"
+msgstr "telefon raqami"
+
+msgid "International format, e.g. +998 90 123 45 67. Never shown publicly."
+msgstr "Xalqaro format, masalan +998 90 123 45 67. Hech qayerda ochiq ko'rsatilmaydi."
+
+msgid "Enter your full name."
+msgstr "To'liq ismingizni kiriting."
+
+msgid "Enter the phone number in international format, starting with the country code, e.g. +998 90 123 45 67."
+msgstr "Telefon raqamini xalqaro formatda, mamlakat kodidan boshlab kiriting, masalan +998 90 123 45 67."
+
+msgid "This phone number does not look valid for its country."
+msgstr "Bu telefon raqami o'z mamlakati uchun haqiqiy ko'rinmaydi."
+
+msgid "Write a few words about your experience."
+msgstr "Tajribangiz haqida bir necha so'z yozing."
+
+msgid "Enter a valid phone number."
+msgstr "To'g'ri telefon raqamini kiriting."
+
+msgid "Your phone is only visible to the site owner."
+msgstr "Telefon raqamini faqat sayt egasi ko'radi."

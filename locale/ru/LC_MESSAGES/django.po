@@ -1302,3 +1302,39 @@ msgstr "Вперёд"
 
 msgid "Screenshot viewer"
 msgstr "Просмотр скриншотов"
+
+msgid "Full name"
+msgstr "Полное имя"
+
+msgid "Ex: Aziz Karimov"
+msgstr "Напр.: Азиз Каримов"
+
+msgid "Phone number"
+msgstr "Номер телефона"
+
+msgid "full name"
+msgstr "полное имя"
+
+msgid "phone number"
+msgstr "номер телефона"
+
+msgid "International format, e.g. +998 90 123 45 67. Never shown publicly."
+msgstr "Международный формат, напр. +998 90 123 45 67. Нигде не показывается публично."
+
+msgid "Enter your full name."
+msgstr "Укажите полное имя."
+
+msgid "Enter the phone number in international format, starting with the country code, e.g. +998 90 123 45 67."
+msgstr "Введите номер телефона в международном формате, начиная с кода страны, напр. +998 90 123 45 67."
+
+msgid "This phone number does not look valid for its country."
+msgstr "Этот номер телефона не похож на действительный для своей страны."
+
+msgid "Write a few words about your experience."
+msgstr "Напишите пару слов о вашем опыте."
+
+msgid "Enter a valid phone number."
+msgstr "Введите корректный номер телефона."
+
+msgid "Your phone is only visible to the site owner."
+msgstr "Телефон видит только владелец сайта."

@@ -83,12 +83,12 @@ def notify_new_review(review):
         "site_url": _site_url(),
     }
     subject = "[thedevu101] " + _("New review from %(name)s (%(rate)s/5)") % {
-        "name": review.user.display_name, "rate": review.rate,
+        "name": review.author_name, "rate": review.rate,
     }
     text = (
         _("A new review was submitted and is awaiting approval.") + "\n\n"
-        f"{_('From')}: {review.user.display_name} ({review.user.email or '—'})\n"
-        f"{_('Location')}: {review.address}\n"
+        f"{_('From')}: {review.author_name} ({review.user.email or '—'})\n"
+        f"{_('Phone')}: {review.phone_display or '—'}\n"
         f"{_('Rating')}: {review.rate}/5\n"
         f"{_('When')}: {ctx['stamp']}\n\n"
         f"{review.body}\n\n{admin_url}\n"

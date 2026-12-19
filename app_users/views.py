@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -134,7 +135,7 @@ def profile_view(request):
 @login_required
 @require_POST
 def create_review(request):
-    form = forms.ReviewForm(request.POST, request.FILES)
+    form = forms.ReviewForm(request.POST)
     if form.is_valid():
         review = form.save(commit=False)
         review.user = request.user
@@ -145,5 +146,9 @@ def create_review(request):
             _("Thank you! Your review was submitted and will appear once approved."),
         )
     else:
-        messages.error(request, _("Please check the review form and try again."))
-    return redirect("/#reviews")
+        details = "; ".join(
+            f"{form.fields[name].label}: {errors[0]}" if name in form.fields else errors[0]
+            for name, errors in form.errors.items()
+        )
+        messages.error(request, _("Please check the review form and try again.") + " " + details)
+    return redirect(reverse("index") + "#reviews")

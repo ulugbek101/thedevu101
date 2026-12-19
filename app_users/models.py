@@ -1,5 +1,6 @@
 import uuid
 
+import phonenumbers
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -9,6 +10,7 @@ class Review(models.Model):
     """A testimonial left by a signed-in visitor.
 
     Hidden from the public site until the owner sets `approved = True`.
+    The phone number is for the owner only and is never rendered publicly.
     """
 
     RATE_CHOICES = [(i, str(i)) for i in range(1, 6)]
@@ -16,13 +18,10 @@ class Review(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="reviews",
     )
-    address = models.CharField(_("address"), max_length=255)
-    profile_photo = models.ImageField(
-        _("profile photo"), upload_to="profile-photos/", null=True, blank=True,
-        help_text=_("Optional — falls back to your account avatar."),
-    )
-    country_flag = models.ImageField(
-        _("country flag"), null=True, blank=True, upload_to="country-flags/",
+    full_name = models.CharField(_("full name"), max_length=120)
+    phone = models.CharField(
+        _("phone number"), max_length=32, blank=True,
+        help_text=_("International format, e.g. +998 90 123 45 67. Never shown publicly."),
     )
     rate = models.IntegerField(_("rating"), choices=RATE_CHOICES, default=5)
     body = models.TextField(_("review"))
@@ -43,12 +42,19 @@ class Review(models.Model):
         verbose_name_plural = _("reviews")
 
     @property
-    def photo_url(self):
-        if self.profile_photo:
-            return self.profile_photo.url
-        if getattr(self.user, "avatar", None):
-            return self.user.avatar.url
-        return ""
+    def author_name(self):
+        return self.full_name or self.user.display_name
+
+    @property
+    def phone_display(self):
+        """Phone in international format with spaces; falls back to the raw value."""
+        if not self.phone:
+            return ""
+        try:
+            number = phonenumbers.parse(self.phone, None)
+        except phonenumbers.NumberParseException:
+            return self.phone
+        return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
 
     def __str__(self):
-        return f"{self.user.display_name} - {self.body[:30]}"
+        return f"{self.author_name} - {self.body[:30]}"

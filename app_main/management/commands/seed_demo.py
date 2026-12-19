@@ -74,11 +74,11 @@ PROJECT_DETAILS = (
 )
 
 REVIEWERS = (
-    ("aziz", "Aziz", "Karimov", "Tashkent, UZ", 5, "Fast delivery, clean code and clear communication. Recommended!"),
-    ("dilnoza", "Dilnoza", "Rashidova", "Samarkand, UZ", 5, "Our Telegram bot handles hundreds of orders a day without issues."),
-    ("ivan", "Ivan", "Petrov", "Moscow, RU", 4, "Solid Django work and good documentation. Would work together again."),
-    ("sara", "Sara", "Lee", "Berlin, DE", 5, "Great attention to detail, the site is fast and looks beautiful."),
-    ("bek", "Bekzod", "Tursunov", "Bukhara, UZ", 5, "Helped us migrate to PostgreSQL and Docker in two days."),
+    ("aziz", "Aziz", "Karimov", "+998901234567", 5, "Fast delivery, clean code and clear communication. Recommended!"),
+    ("dilnoza", "Dilnoza", "Rashidova", "+998933334455", 5, "Our Telegram bot handles hundreds of orders a day without issues."),
+    ("ivan", "Ivan", "Petrov", "+79161234567", 4, "Solid Django work and good documentation. Would work together again."),
+    ("sara", "Sara", "Lee", "+4915112345678", 5, "Great attention to detail, the site is fast and looks beautiful."),
+    ("bek", "Bekzod", "Tursunov", "+998951234567", 5, "Helped us migrate to PostgreSQL and Docker in two days."),
 )
 
 COMMENTS = (
@@ -210,10 +210,10 @@ class Command(BaseCommand):
                 shot.save()
 
     def create_reviews(self, users):
-        for index, (username, _first, _last, address, rate, body) in enumerate(REVIEWERS):
+        for index, (username, first, last, phone, rate, body) in enumerate(REVIEWERS):
             Review.objects.get_or_create(
                 user=users[username], body=body,
-                defaults={"address": address, "rate": rate, "approved": True, "order": index},
+                defaults={"full_name": f"{first} {last}", "phone": phone, "rate": rate, "approved": True, "order": index},
             )
 
     def create_comments(self, post, users):
