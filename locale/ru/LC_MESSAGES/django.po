@@ -1293,3 +1293,12 @@ msgstr "Через запятую, например: Django, PostgreSQL, Tailwin
 
 msgid "For example: design, back-end and deployment."
 msgstr "Например: дизайн, бэкенд и развёртывание."
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Next"
+msgstr "Вперёд"
+
+msgid "Screenshot viewer"
+msgstr "Просмотр скриншотов"

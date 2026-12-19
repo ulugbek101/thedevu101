@@ -121,4 +121,54 @@
     if (form) form.addEventListener("input", function (e) { if (e.target !== pw) evaluate(); });
     evaluate();
   });
+
+  // ---- Screenshot viewer (project pages) ----------------------------------
+  // <a data-lightbox href="full.jpg" data-caption="..."> opens the <dialog id="lightbox">.
+  // Closes on Esc (native dialog cancel), on a click on the backdrop and via the X button;
+  // arrow keys and the side buttons move between screenshots.
+  var lightbox = document.getElementById("lightbox");
+  var shots = Array.prototype.slice.call(document.querySelectorAll("[data-lightbox]"));
+  if (lightbox && shots.length && typeof lightbox.showModal === "function") {
+    var lbImg = lightbox.querySelector("[data-lightbox-img]");
+    var lbCaption = lightbox.querySelector("[data-lightbox-caption]");
+    var lbCounter = lightbox.querySelector("[data-lightbox-counter]");
+    var lbPrev = lightbox.querySelector("[data-lightbox-prev]");
+    var lbNext = lightbox.querySelector("[data-lightbox-next]");
+    var current = 0;
+
+    var show = function (index) {
+      current = (index + shots.length) % shots.length;
+      var link = shots[current];
+      lbImg.src = link.href;
+      lbImg.alt = link.dataset.caption || "";
+      lbCaption.textContent = link.dataset.caption || "";
+      lbCounter.textContent = shots.length > 1 ? current + 1 + " / " + shots.length : "";
+    };
+
+    shots.forEach(function (link, index) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        show(index);
+        lightbox.showModal();
+        document.body.style.overflow = "hidden";
+      });
+    });
+    lightbox.querySelector("[data-lightbox-close]").addEventListener("click", function () {
+      lightbox.close();
+    });
+    if (lbPrev) lbPrev.addEventListener("click", function () { show(current - 1); });
+    if (lbNext) lbNext.addEventListener("click", function () { show(current + 1); });
+    // A click on the backdrop lands on the dialog element itself, not on its children
+    lightbox.addEventListener("click", function (event) {
+      if (event.target === lightbox) lightbox.close();
+    });
+    lightbox.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowLeft") show(current - 1);
+      if (event.key === "ArrowRight") show(current + 1);
+    });
+    lightbox.addEventListener("close", function () {
+      document.body.style.overflow = "";
+      lbImg.removeAttribute("src");
+    });
+  }
 })();

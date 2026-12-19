@@ -84,14 +84,28 @@
     <div class="grid gap-5 sm:grid-cols-2">
       {% for shot in project.images.all %}
       <figure class="card">
-        <a href="{{ shot.image.url }}" target="_blank" rel="noopener" class="block aspect-[16/10] overflow-hidden bg-paper3">
-          <img src="{{ shot.image.url }}" alt="{{ shot.caption|default:project.title }}" loading="lazy" class="h-full w-full object-cover object-top" />
+        <a href="{{ shot.image.url }}" data-lightbox data-caption="{{ shot.caption|default:project.title }}" class="group block aspect-[16/10] cursor-zoom-in overflow-hidden bg-paper3">
+          <img src="{{ shot.image.url }}" alt="{{ shot.caption|default:project.title }}" loading="lazy" class="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]" />
         </a>
         {% if shot.caption %}<figcaption class="px-4 py-3 text-sm text-ink2">{{ shot.caption }}</figcaption>{% endif %}
       </figure>
       {% endfor %}
     </div>
   </section>
+
+  <dialog id="lightbox" class="m-auto max-h-none max-w-none bg-transparent p-0 text-white outline-none backdrop:bg-black/85 backdrop:backdrop-blur-sm open:flex" aria-label="{% trans 'Screenshot viewer' %}">
+    <div class="relative flex max-w-[94vw] flex-col items-center gap-3" data-lightbox-panel>
+      <img data-lightbox-img alt="" class="max-h-[82vh] max-w-full rounded-xl bg-paper object-contain shadow-lift" />
+      <figcaption class="flex items-center gap-3 font-mono text-sm text-white/80">
+        <span data-lightbox-counter></span><span data-lightbox-caption></span>
+      </figcaption>
+    </div>
+    <button type="button" data-lightbox-close aria-label="{% trans 'Close' %}" title="Esc" class="fixed right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25 focus-visible:outline-white"><svg class="ic text-2xl"><use href="#i-close"/></svg></button>
+    {% if project.images.all|length > 1 %}
+    <button type="button" data-lightbox-prev aria-label="{% trans 'Previous' %}" class="fixed left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25 focus-visible:outline-white"><svg class="ic rotate-180 text-xl"><use href="#i-arrow"/></svg></button>
+    <button type="button" data-lightbox-next aria-label="{% trans 'Next' %}" class="fixed right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25 focus-visible:outline-white"><svg class="ic text-xl"><use href="#i-arrow"/></svg></button>
+    {% endif %}
+  </dialog>
   {% endif %}
 
   <div class="mt-12">

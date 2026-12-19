@@ -1296,3 +1296,12 @@ msgstr "Vergul bilan, masalan: Django, PostgreSQL, Tailwind."
 
 msgid "For example: design, back-end and deployment."
 msgstr "Masalan: dizayn, backend va joylashtirish."
+
+msgid "Previous"
+msgstr "Oldingi"
+
+msgid "Next"
+msgstr "Keyingi"
+
+msgid "Screenshot viewer"
+msgstr "Skrinshotlarni ko'rish"
