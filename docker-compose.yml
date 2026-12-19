@@ -1,0 +1,50 @@
+# Один файл на оба режима; режим задаёт DEBUG в .env (см. .env.example).
+#
+#   Разработка (DEBUG=1): SQLite в ./db.sqlite3, runserver с автоперезагрузкой
+#       docker compose up --build
+#
+#   Продакшен (DEBUG=0): PostgreSQL в контейнере db, gunicorn на 127.0.0.1:8000,
+#   nginx на хосте проксирует туда и раздаёт ./staticfiles и ./media
+#       docker compose --profile prod up -d --build
+#
+#   Команды Django: docker compose run --rm web python manage.py createsuperuser
+name: thedevu101
+
+services:
+  web:
+    build: .
+    image: thedevu101-web
+    env_file: .env
+    environment:
+      # DEBUG из оболочки перекрывает .env: DEBUG=0 docker compose --profile prod up
+      DEBUG: ${DEBUG:-1}
+      # Внутри compose база доступна по имени сервиса
+      PGHOST: ${PGHOST:-db}
+      # Панель django-debug-toolbar при DEBUG=1; DEBUG_TOOLBAR=0 docker compose up — без неё
+      DEBUG_TOOLBAR: ${DEBUG_TOOLBAR:-1}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Код, media, staticfiles и db.sqlite3 живут на хосте: nginx раздаёт
+      # static/media отсюда, а в разработке правки подхватываются без пересборки
+      - .:/app
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    profiles: ["prod"]
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-thedevu101}
+      POSTGRES_USER: ${PGUSER:-thedevu101}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
