@@ -96,7 +96,9 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='project',
             name='slug',
-            field=models.SlugField(blank=True, help_text='Address of the project page; filled from the title when empty. Same in every language.', max_length=255, verbose_name='slug'),
+            # Без индекса: уникальный индекс добавит AlterField ниже, иначе на PostgreSQL
+            # индекс *_like создаётся дважды и миграция падает
+            field=models.SlugField(blank=True, db_index=False, help_text='Address of the project page; filled from the title when empty. Same in every language.', max_length=255, verbose_name='slug'),
         ),
         migrations.AddField(
             model_name='project',
