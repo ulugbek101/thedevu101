@@ -613,3 +613,13 @@ class CompiledStylesTests(SimpleTestCase):
                 for class_name in self.special_classes(path.read_text(encoding="utf-8")):
                     with self.subTest(template=path.name, class_name=class_name):
                         self.assertIn(self.css_name(class_name), styles)
+
+
+class SmallScreenTests(TestCase):
+    """Проверяет, что главная и шапка рассчитаны на узкие экраны"""
+
+    def test_home_heading_shrinks_on_phones(self):
+        """Размер заголовка главной зависит от ширины экрана: в 48 точек слово «промышленного» шире телефона"""
+        body = self.client.get("/ru/").content.decode()
+        heading = body[body.index("<h1"):body.index("</h1>")]
+        self.assertIn("text-[clamp(2rem,10vw,3rem)]", heading)
