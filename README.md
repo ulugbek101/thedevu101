@@ -107,6 +107,20 @@ python manage.py runserver
 `docs/ANALYTICS_SETUP_BRIEF.md` is a paste-ready brief for collecting the four
 analytics and verification values.
 
+## Icons on project pages
+
+A paragraph of the project story or a feature may start with an icon name in square
+brackets, in every language. The page draws the icon and hides the mark:
+
+```text
+[chart] Analytics by class and teacher
+```
+
+The project form in the admin lists every icon with its name, and a mistyped name is
+refused on save. The names are in `app_main/icons.py`, the drawings in
+`templates/components/_project_icons.html`. Technology logos need no marks: they are
+found by name (`Python 3.12` gets the Python logo), an unknown technology gets a common icon.
+
 ## SEO
 
 - `robots.txt` (generated): private sections closed for every language prefix, search
