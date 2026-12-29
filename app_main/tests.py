@@ -4,6 +4,7 @@ from importlib import import_module
 from pathlib import Path
 from unittest import mock
 
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -174,6 +175,16 @@ class ResumeWorkHistoryTests(TestCase):
 
         self.assertFalse(Job.objects.filter(pk=old_job.pk).exists())
         self.assertEqual(Job.objects.count(), len(migration_module.WORK_HISTORY))
+
+    def test_removed_job_is_found_by_month(self):
+        """День начала могли поправить в админке: HamkorBank с 16.12.2024 тоже убирается, текущий NAJOT TA’LIM остаётся"""
+        migration_module = import_module("app_main.migrations.0008_remove_old_jobs")
+        Job.objects.create(company="HamkorBank", responsibilities="Old", start_date=date(2024, 12, 16))
+
+        migration_module.remove_old_jobs(apps, None)
+
+        companies = [job.company for job in Job.objects.all()]
+        self.assertEqual(companies, [job[0] for job in RESUME_JOBS])
 
 
 class RobotsTxtTests(TestCase):

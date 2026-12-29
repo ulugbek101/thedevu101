@@ -1,22 +1,20 @@
 """Убирает из истории работы три места, которые владелец больше не показывает на сайте"""
 
-from datetime import date
-
 from django.db import migrations
 
-# Компания и начало работы: у NAJOT TA’LIM есть и другая запись, она остаётся
+# Компания, год и месяц начала: у NAJOT TA’LIM есть и другая запись, она остаётся
 REMOVED_JOBS = (
-    ("HamkorBank", date(2024, 12, 1)),
-    ("NAJOT TA’LIM MARKAZI", date(2024, 3, 1)),
-    ("Moondiggy Dijital Ajans", date(2022, 8, 1)),
+    ("HamkorBank", 2024, 12),
+    ("NAJOT TA’LIM MARKAZI", 2024, 3),
+    ("Moondiggy Dijital Ajans", 2022, 8),
 )
 
 
 def remove_old_jobs(apps, schema_editor):
     """Удаляет записи из REMOVED_JOBS: было 6 мест работы -> осталось 3"""
     Job = apps.get_model("app_main", "Job")
-    for company, start_date in REMOVED_JOBS:
-        Job.objects.filter(company=company, start_date=start_date).delete()
+    for company, year, month in REMOVED_JOBS:
+        Job.objects.filter(company=company, start_date__year=year, start_date__month=month).delete()
 
 
 class Migration(migrations.Migration):
