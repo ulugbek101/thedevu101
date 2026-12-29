@@ -1,3 +1,4 @@
+// Site-wide behaviour: theme, toasts, navigation and the screenshot viewer.
 (function () {
   "use strict";
 
