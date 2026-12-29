@@ -623,3 +623,11 @@ class SmallScreenTests(TestCase):
         body = self.client.get("/ru/").content.decode()
         heading = body[body.index("<h1"):body.index("</h1>")]
         self.assertIn("text-[clamp(2rem,10vw,3rem)]", heading)
+
+    def test_tablet_gets_menu_button(self):
+        """Полное меню в шапке появляется с 1024 точек, на планшете вместо него кнопка: "lg:flex", а не "md:flex" """
+        body = self.client.get("/").content.decode()
+        header = body[body.index("<header"):body.index("</header>")]
+        self.assertNotIn("md:", header)
+        self.assertEqual(header.count("lg:hidden"), 2)
+        self.assertEqual(header.count("lg:flex"), 1)

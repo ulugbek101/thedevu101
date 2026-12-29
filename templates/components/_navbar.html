@@ -7,7 +7,7 @@
       thedevu101
     </a>
 
-    <nav class="hidden items-center gap-6 text-sm text-ink2 md:flex">
+    <nav class="hidden items-center gap-6 text-sm text-ink2 lg:flex">
       <a href="{% url 'content:post_list' %}" class="group inline-flex items-center gap-1.5 hover:text-ink">
         <svg class="ic text-ink3 text-base group-hover:text-accent"><use href="#i-article"/></svg>{% trans "Posts" %}</a>
       <a href="{% url 'content:news_list' %}" class="group inline-flex items-center gap-1.5 hover:text-ink">
@@ -52,14 +52,14 @@
       {% endif %}
 
       <!-- Mobile menu button -->
-      <button id="menu-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-lg border border-line2 md:hidden" title="{% trans 'Menu' %}">
+      <button id="menu-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-lg border border-line2 lg:hidden" title="{% trans 'Menu' %}">
         <svg class="ic text-lg"><use href="#i-menu"/></svg>
       </button>
     </div>
   </div>
 
   <!-- Mobile nav -->
-  <div id="mobile-nav" class="hidden border-t border-line md:hidden">
+  <div id="mobile-nav" class="hidden border-t border-line lg:hidden">
     <nav class="wrap flex flex-col gap-1 py-3 text-sm">
       <a href="{% url 'content:post_list' %}" class="rounded-lg px-3 py-2 hover:bg-paper2">{% trans "Posts" %}</a>
       <a href="{% url 'content:news_list' %}" class="rounded-lg px-3 py-2 hover:bg-paper2">{% trans "News" %}</a>
