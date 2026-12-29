@@ -1341,3 +1341,21 @@ msgstr "To'g'ri telefon raqamini kiriting."
 
 msgid "Your phone is only visible to the site owner."
 msgstr "Telefon raqamini faqat sayt egasi ko'radi."
+
+msgid "App Store link"
+msgstr "App Store havolasi"
+
+msgid "Google Play link"
+msgstr "Google Play havolasi"
+
+msgid "For mobile apps: the app's App Store page."
+msgstr "Mobil ilovalar uchun: ilovaning App Store sahifasi."
+
+msgid "For mobile apps: the app's Google Play page."
+msgstr "Mobil ilovalar uchun: ilovaning Google Play sahifasi."
+
+msgid "Download on the"
+msgstr "Yuklab oling:"
+
+msgid "Get it on"
+msgstr "Mavjud:"

@@ -1338,3 +1338,21 @@ msgstr "Введите корректный номер телефона."
 
 msgid "Your phone is only visible to the site owner."
 msgstr "Телефон видит только владелец сайта."
+
+msgid "App Store link"
+msgstr "Ссылка на App Store"
+
+msgid "Google Play link"
+msgstr "Ссылка на Google Play"
+
+msgid "For mobile apps: the app's App Store page."
+msgstr "Для мобильных приложений: страница приложения в App Store."
+
+msgid "For mobile apps: the app's Google Play page."
+msgstr "Для мобильных приложений: страница приложения в Google Play."
+
+msgid "Download on the"
+msgstr "Загрузите в"
+
+msgid "Get it on"
+msgstr "Доступно в"

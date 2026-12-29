@@ -378,3 +378,29 @@ class ProjectPageTests(TestCase):
         demo_project()
         with self.assertNumQueries(2):
             self.client.get("/projects/aziya-prom-torg/")
+
+
+class ProjectStoreLinkTests(TestCase):
+    """Проверяет кнопки App Store и Google Play на странице проекта"""
+
+    def test_store_badges_and_jsonld(self):
+        """Обе ссылки заданы -> две кнопки и обе ссылки в sameAs; без ссылок кнопок нет"""
+        from .models import Project
+
+        project = Project.objects.create(
+            title="Mobile app", description="An app",
+            app_store_link="https://apps.apple.com/app/id1", google_play_link="https://play.google.com/store/apps/details?id=x",
+        )
+        project.photo.name = "project-photos/x.jpg"
+        project.save()
+
+        response = self.client.get(project.get_absolute_url())
+
+        self.assertContains(response, 'href="https://apps.apple.com/app/id1"', count=1)
+        self.assertContains(response, 'href="https://play.google.com/store/apps/details?id=x"', count=1)
+        self.assertContains(response, "#i-apple")
+        self.assertContains(response, '"sameAs": ["https://apps.apple.com/app/id1", "https://play.google.com/store/apps/details?id=x"]')
+
+        project.app_store_link = project.google_play_link = ""
+        project.save()
+        self.assertNotContains(self.client.get(project.get_absolute_url()), "btn-store")

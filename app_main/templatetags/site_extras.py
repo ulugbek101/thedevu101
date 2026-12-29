@@ -193,9 +193,10 @@ def _project_graph(context, project, language, person_id, site_url):
         "creator": {"@id": person_id},
         "isPartOf": {"@id": f"{site_url}/#website"},
     }
-    if project.link:
-        work["url"] = project.link
-        work["sameAs"] = [project.link]
+    same_as = [url for url in (project.link, project.app_store_link, project.google_play_link) if url]
+    if same_as:
+        work["url"] = same_as[0]
+        work["sameAs"] = same_as
     if project.year:
         work["dateCreated"] = str(project.year)
     if project.updated:

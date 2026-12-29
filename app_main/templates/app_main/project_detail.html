@@ -14,9 +14,20 @@
       <div class="section-label !mb-4"><svg class="ic"><use href="#i-folder"/></svg>{% trans "Project" %}</div>
       <h1 class="font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{{ project.title }}</h1>
       {% if project.description %}<p class="mt-4 max-w-prose2 text-lg leading-relaxed text-ink2">{{ project.description }}</p>{% endif %}
-      {% if project.repo_link %}
-      <div class="mt-6">
+      {% if project.store_links or project.repo_link %}
+      <div class="mt-6 flex flex-wrap gap-3">
+        {% for label, url, icon in project.store_links %}
+        <a href="{{ url }}" target="_blank" rel="noopener" class="btn btn-store">
+          <svg class="ic text-[22px]" aria-hidden="true"><use href="#{{ icon }}"/></svg>
+          <span class="flex flex-col items-start leading-none">
+            <span class="text-[10.5px] font-normal opacity-80">{% if icon == "i-apple" %}{% trans "Download on the" %}{% else %}{% trans "Get it on" %}{% endif %}</span>
+            <span class="mt-0.5 text-[15px] font-semibold">{{ label }}</span>
+          </span>
+        </a>
+        {% endfor %}
+        {% if project.repo_link %}
         <a href="{{ project.repo_link }}" target="_blank" rel="noopener" class="btn btn-ghost"><svg class="ic text-base"><use href="#i-github"/></svg>{% trans "Source code" %}</a>
+        {% endif %}
       </div>
       {% endif %}
     </div>

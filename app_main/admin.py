@@ -19,7 +19,7 @@ class ProjectAdmin(TabbedTranslationAdmin):
     search_fields = ("title", "description", "technologies")
     inlines = (ProjectImageInline,)
     fieldsets = (
-        (None, {"fields": ("title", "slug", "link", "repo_link", "photo", "is_featured", "order")}),
+        (None, {"fields": ("title", "slug", "link", "repo_link", "app_store_link", "google_play_link", "photo", "is_featured", "order")}),
         (_("Content"), {"fields": ("description", "body", "features")}),
         (_("Details"), {"fields": ("technologies", "role", "year")}),
     )

@@ -19,6 +19,14 @@ class Project(models.Model):
     )
     link = models.URLField(_("link"), max_length=255, blank=True)
     repo_link = models.URLField(_("source code"), max_length=255, blank=True)
+    app_store_link = models.URLField(
+        _("App Store link"), max_length=255, blank=True,
+        help_text=_("For mobile apps: the app's App Store page."),
+    )
+    google_play_link = models.URLField(
+        _("Google Play link"), max_length=255, blank=True,
+        help_text=_("For mobile apps: the app's Google Play page."),
+    )
     description = models.TextField(
         _("description"), null=True, blank=True,
         help_text=_("Short summary: shown on the card, in search results and when the link is shared."),
@@ -68,6 +76,16 @@ class Project(models.Model):
 
     def get_absolute_url(self):
         return reverse("project_detail", kwargs={"slug": self.slug})
+
+    @property
+    def store_links(self):
+        """[(label, url, icon)] for the store badges, App Store first."""
+        links = []
+        if self.app_store_link:
+            links.append(("App Store", self.app_store_link, "i-apple"))
+        if self.google_play_link:
+            links.append(("Google Play", self.google_play_link, "i-google-play"))
+        return links
 
     @property
     def technology_list(self):
