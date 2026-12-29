@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -5,10 +6,12 @@ from unittest import mock
 from django.conf import settings
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
-from django.test import TestCase
+from django.template.loader import get_template
+from django.test import SimpleTestCase, TestCase
 from django.urls import NoReverseMatch, reverse
 from django.utils import translation
 
+from .icons import DEFAULT_TECHNOLOGY_ICON, TECHNOLOGY_ICONS, TEXT_ICONS, split_icon, technology_icon
 from .models import Job
 
 # Места работы из резюме в порядке показа: (компания, должность ru, начало, конец, работает сейчас)
@@ -404,3 +407,59 @@ class ProjectStoreLinkTests(TestCase):
         project.app_store_link = project.google_play_link = ""
         project.save()
         self.assertNotContains(self.client.get(project.get_absolute_url()), "btn-store")
+
+
+class SplitIconTests(SimpleTestCase):
+    """Проверяет разбор отметки с иконкой в начале строки"""
+
+    def test_mark_becomes_icon(self):
+        """«[chart] Аналитика» -> иконка chart и текст без скобок"""
+        self.assertEqual(split_icon("[chart] Аналитика"), ("chart", "Аналитика"))
+
+    def test_text_without_mark_stays(self):
+        """«Аналитика» -> иконки нет, текст прежний"""
+        self.assertEqual(split_icon("Аналитика"), ("", "Аналитика"))
+
+    def test_unknown_name_stays_in_text(self):
+        """«[chrat] Аналитика» -> опечатка остаётся на виду, иконки нет"""
+        self.assertEqual(split_icon("[chrat] Аналитика"), ("", "[chrat] Аналитика"))
+
+    def test_mark_works_only_at_the_beginning(self):
+        """«Отчёты [chart]» -> обычный текст"""
+        self.assertEqual(split_icon("Отчёты [chart]"), ("", "Отчёты [chart]"))
+
+
+class TechnologyIconTests(SimpleTestCase):
+    """Проверяет выбор логотипа по названию технологии"""
+
+    def test_version_and_note_are_ignored(self):
+        """«Python 3.12» -> python, «Liquid Glass (iOS 26)» -> apple, «Docker» -> docker"""
+        self.assertEqual(technology_icon("Python 3.12"), "python")
+        self.assertEqual(technology_icon("Liquid Glass (iOS 26)"), "apple")
+        self.assertEqual(technology_icon("Docker"), "docker")
+
+    def test_unknown_technology_gets_common_icon(self):
+        """«Fortran 90» -> code"""
+        self.assertEqual(technology_icon("Fortran 90"), "code")
+
+
+class IconSpriteTests(SimpleTestCase):
+    """Проверяет, что у каждого имени иконки есть рисунок"""
+
+    def read_ids(self):
+        """Имена рисунков из обоих наборов: <symbol id="i-chart"> -> ["chart", ...]"""
+        ids = []
+        for name in ("components/_icons.html", "components/_project_icons.html"):
+            source = Path(get_template(name).origin.name).read_text(encoding="utf-8")
+            ids.extend(re.findall(r'<symbol id="i-([a-z0-9-]+)"', source))
+        return ids
+
+    def test_every_icon_is_drawn(self):
+        """Имена для текстов и технологий есть в наборах, например chart -> i-chart"""
+        used = {*TEXT_ICONS, *TECHNOLOGY_ICONS.values(), DEFAULT_TECHNOLOGY_ICON}
+        self.assertEqual(used - set(self.read_ids()), set())
+
+    def test_icons_do_not_repeat(self):
+        """Оба набора стоят на одной странице, поэтому одинаковых id в них нет"""
+        ids = self.read_ids()
+        self.assertEqual(len(ids), len(set(ids)))
