@@ -1,12 +1,15 @@
+import re
 import uuid
 
 from django.db import models
 from django.urls import reverse
-from django.utils.text import slugify
+from django.utils.text import normalize_newlines, slugify
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
+
+from .icons import add_icons, technology_icon
 
 
 class Project(models.Model):
@@ -94,6 +97,27 @@ class Project(models.Model):
     @property
     def feature_list(self):
         return [line.strip() for line in (self.features or "").splitlines() if line.strip()]
+
+    @property
+    def paragraph_list(self):
+        """Абзацы рассказа, между ними пустая строка: "Вход.\n\nСервер." -> ["Вход.", "Сервер."]"""
+        text = normalize_newlines(self.body or "").strip()
+        return re.split(r"\n\s*\n", text) if text else []
+
+    @property
+    def technology_items(self):
+        """Технологии с логотипами: "Django 5.1" -> [{"icon": "django", "text": "Django 5.1"}]"""
+        return [{"icon": technology_icon(name), "text": name} for name in self.technology_list]
+
+    @property
+    def feature_items(self):
+        """Возможности с иконками, без отметки ставится галочка: "Чат" -> [{"icon": "check", "text": "Чат"}]"""
+        return add_icons(self.feature_list, default_icon="check")
+
+    @property
+    def paragraph_items(self):
+        """Абзацы с иконками, без отметки иконки нет: "[lock] Вход." -> [{"icon": "lock", "text": "Вход."}]"""
+        return add_icons(self.paragraph_list)
 
 
 class ProjectImage(models.Model):

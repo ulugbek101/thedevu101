@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+{% include 'components/_project_icons.html' %}
 <article class="wrap py-12">
   <nav aria-label="{% trans 'Breadcrumb' %}" class="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-ink3">
     <a href="{% url 'index' %}" class="hover:text-accent">{% trans "Home" %}</a><span>/</span>
@@ -73,20 +74,42 @@
     <section>
       {% if project.body %}
       <h2 class="mb-4 font-serif text-2xl font-semibold">{% trans "What was done" %}</h2>
-      <div class="prose-content max-w-prose2">{{ project.body|linebreaks }}</div>
+      <div class="prose-content max-w-prose2">
+        {% for item in project.paragraph_items %}
+        {% if item.icon %}
+        <div class="story-step">
+          <span class="story-icon"><svg class="ic"><use href="#i-{{ item.icon }}"/></svg></span>
+          <p>{{ item.text|linebreaksbr }}</p>
+        </div>
+        {% else %}
+        <p>{{ item.text|linebreaksbr }}</p>
+        {% endif %}
+        {% endfor %}
+      </div>
       {% endif %}
     </section>
     {% if project.feature_list %}
     <section>
       <h2 class="mb-4 font-serif text-2xl font-semibold">{% trans "Features" %}</h2>
       <ul class="flex flex-col gap-2.5 text-sm text-ink2">
-        {% for feature in project.feature_list %}
-        <li class="flex items-start gap-2.5"><svg class="ic mt-0.5 shrink-0 text-base text-accent"><use href="#i-check"/></svg><span>{{ feature }}</span></li>
+        {% for item in project.feature_items %}
+        <li class="flex items-start gap-2.5"><svg class="ic text-[19px] text-accent"><use href="#i-{{ item.icon }}"/></svg><span>{{ item.text }}</span></li>
         {% endfor %}
       </ul>
     </section>
     {% endif %}
   </div>
+  {% endif %}
+
+  {% if project.technology_items %}
+  <section class="mt-12">
+    <h2 class="mb-5 font-serif text-2xl font-semibold">{% trans "Technologies" %}</h2>
+    <ul class="flex flex-wrap gap-2 md:grid md:grid-cols-3 md:gap-3 lg:grid-cols-4">
+      {% for item in project.technology_items %}
+      <li class="tech-card"><svg class="ic"><use href="#i-{{ item.icon }}"/></svg>{{ item.text }}</li>
+      {% endfor %}
+    </ul>
+  </section>
   {% endif %}
 
   {% if project.images.all %}

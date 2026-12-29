@@ -110,6 +110,13 @@
     @apply inline-flex items-center gap-1 rounded-md bg-accentSoft px-2 py-0.5 font-mono text-xs text-accentInk;
   }
 
+  /* Technology on a project page: a chip on phones, a card in the grid on wider screens. */
+  .tech-card {
+    @apply flex items-center gap-2.5 rounded-xl border border-line bg-paper2 px-3 py-2 text-sm font-semibold leading-tight
+           md:gap-3.5 md:rounded-[14px] md:px-4 md:py-3;
+  }
+  .tech-card .ic { @apply text-xl text-accent md:text-[25px]; }
+
   .card {
     @apply flex flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-soft
            transition duration-150 hover:-translate-y-0.5 hover:border-line2 hover:shadow-lift;
@@ -135,6 +142,18 @@
   .prose-content img { @apply my-5 max-w-full rounded-xl; }
   .prose-content pre { @apply my-5 overflow-x-auto rounded-xl bg-paper3 p-4 font-mono text-sm; }
   .prose-content blockquote { @apply my-5 border-l-2 border-accent pl-4 italic text-ink2; }
+
+  /* Paragraph of a project story with its icon; the line runs down to the next paragraph. */
+  .story-step { @apply relative flex gap-3 md:gap-[18px]; }
+  .story-step:not(:last-child)::before {
+    content: "";
+    @apply absolute bottom-2 left-4 top-10 w-px bg-line2 md:left-5 md:top-12;
+  }
+  .story-icon {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-accentSoft text-lg text-accent
+           md:h-10 md:w-10 md:rounded-xl md:text-[21px];
+  }
+  .prose-content .story-step p { @apply mb-6 mt-px md:mt-[5px]; }
 }
 
 /* intl-tel-input (review phone field): map the widget onto our theme tokens.

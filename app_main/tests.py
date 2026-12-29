@@ -463,3 +463,57 @@ class IconSpriteTests(SimpleTestCase):
         """Оба набора стоят на одной странице, поэтому одинаковых id в них нет"""
         ids = self.read_ids()
         self.assertEqual(len(ids), len(set(ids)))
+
+
+class ProjectIconTests(TestCase):
+    """Проверяет иконки на странице проекта: возможности, абзацы и технологии"""
+
+    def setUp(self):
+        translation.activate(settings.LANGUAGE_CODE)
+        self.addCleanup(translation.deactivate)
+
+    def open_page(self, **fields):
+        """HTML английской страницы проекта, например open_page(features_en="[chart] Analytics")"""
+        demo_project(**fields)
+        return self.client.get("/en/projects/aziya-prom-torg/").content.decode()
+
+    def test_feature_shows_its_icon(self):
+        """«[chart] Analytics» -> рисунок chart и текст без скобок"""
+        body = self.open_page(features_en="[chart] Analytics\nChat")
+        self.assertIn('<use href="#i-chart"/></svg><span>Analytics</span>', body)
+        self.assertNotIn("[chart]", body)
+
+    def test_feature_without_mark_keeps_the_check(self):
+        """«Chat» -> прежняя галочка"""
+        body = self.open_page(features_en="[chart] Analytics\nChat")
+        self.assertIn('<use href="#i-check"/></svg><span>Chat</span>', body)
+
+    def test_paragraph_shows_its_icon(self):
+        """Абзац «[lock] Sign-in» -> рисунок lock, строки одного абзаца не распадаются"""
+        body = self.open_page(body_en="[lock] Sign-in\r\nand Face ID.\r\n\r\nThe second paragraph.")
+        self.assertInHTML('<span class="story-icon"><svg class="ic"><use href="#i-lock"/></svg></span>', body)
+        self.assertIn("<p>Sign-in<br>and Face ID.</p>", body)
+
+    def test_paragraph_without_mark_has_no_icon(self):
+        """Обычный абзац -> просто текст, без пустой плитки"""
+        body = self.open_page(body_en="The first.\n\nThe second.")
+        self.assertIn("<p>The first.</p>", body)
+        self.assertIn("<p>The second.</p>", body)
+        self.assertNotIn("story-icon", body)
+
+    def test_technologies_have_their_own_block(self):
+        """«Django 5.1, Fortran» -> блок с логотипом и названием, список в карточке остаётся"""
+        body = self.open_page(technologies="Django 5.1, Fortran")
+        self.assertInHTML('<h2 class="mb-5 font-serif text-2xl font-semibold">Technologies</h2>', body)
+        self.assertInHTML('<li class="tech-card"><svg class="ic"><use href="#i-django"/></svg>Django 5.1</li>', body)
+        self.assertInHTML('<li class="tech-card"><svg class="ic"><use href="#i-code"/></svg>Fortran</li>', body)
+        self.assertIn('<span class="tag-chip">Django 5.1</span>', body)
+
+    def test_project_without_technologies_has_no_block(self):
+        """Технологии не указаны -> ни блока, ни заголовка"""
+        self.assertNotIn("tech-card", self.open_page(technologies=""))
+
+    def test_project_icons_are_only_on_project_pages(self):
+        """Рисунки для проектов есть на странице проекта, а на главной их нет"""
+        self.assertIn('<symbol id="i-chart"', self.open_page())
+        self.assertNotContains(self.client.get("/"), '<symbol id="i-chart"')

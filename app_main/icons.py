@@ -61,6 +61,18 @@ def split_icon(text):
     return mark[1], text[mark.end():]
 
 
+def add_icons(texts, default_icon=""):
+    """Готовит тексты с отметками для шаблона, без отметки берёт иконку по умолчанию
+
+    Пример: ["[chart] Отчёты", "Чат"], "check" -> [{"icon": "chart", "text": "Отчёты"}, {"icon": "check", "text": "Чат"}]
+    """
+    items = []
+    for source in texts:
+        icon, text = split_icon(source)
+        items.append({"icon": icon or default_icon, "text": text})
+    return items
+
+
 def technology_icon(name):
     """Подбирает логотип технологии, версия и пояснение в скобках не мешают
 
