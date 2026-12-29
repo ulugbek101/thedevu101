@@ -586,3 +586,30 @@ class DemoProjectTextsTests(SimpleTestCase):
             icons = [item["icon"] for item in add_icons(texts)]
             with self.subTest(language=language):
                 self.assertEqual(icons, ["business", "tools", "dashboard", "language", "palette"])
+
+
+class CompiledStylesTests(SimpleTestCase):
+    """Проверяет, что классы из шаблонов есть в собранном app.css"""
+
+    TEMPLATE_FOLDERS = ("templates", "app_main/templates/app_main", "app_users/templates", "content/templates")
+
+    @staticmethod
+    def special_classes(template):
+        """Классы с прозрачностью и своими значениями: class="flex bg-paper/80 w-[90%]" -> ["bg-paper/80", "w-[90%]"]"""
+        attributes = re.findall(r'class="([^"]*)"', template)
+        names = re.sub(r"{%.*?%}|{{.*?}}", " ", " ".join(attributes)).split()
+        return [name for name in names if "/" in name or "[" in name]
+
+    @staticmethod
+    def css_name(class_name):
+        r"""Имя класса в стилях: bg-paper/80 -> bg-paper\/80"""
+        return re.sub(r"([^\w-])", r"\\\1", class_name).replace("\\,", "\\2c ")
+
+    def test_special_classes_are_compiled(self):
+        """Класс без правила в стилях молча не работает: для bg-paper/80 в app.css должно быть правило"""
+        styles = (settings.BASE_DIR / "assets/css/app.css").read_text(encoding="utf-8")
+        for folder in self.TEMPLATE_FOLDERS:
+            for path in (settings.BASE_DIR / folder).rglob("*.html"):
+                for class_name in self.special_classes(path.read_text(encoding="utf-8")):
+                    with self.subTest(template=path.name, class_name=class_name):
+                        self.assertIn(self.css_name(class_name), styles)

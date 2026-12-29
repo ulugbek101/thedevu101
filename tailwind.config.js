@@ -1,3 +1,11 @@
+// Theme colour from a CSS variable. Tailwind cannot make such a colour transparent
+// on its own: themed("--paper") gives var(--paper) for bg-paper, a color-mix() for bg-paper/80.
+const themed = (name) => ({ opacityVariable, opacityValue }) => {
+  const isOpaque = opacityVariable || opacityValue === undefined;
+  if (isOpaque) return `var(${name})`;
+  return `color-mix(in srgb, var(${name}) ${opacityValue * 100}%, transparent)`;
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: "class",
@@ -13,20 +21,20 @@ module.exports = {
       // Semantic tokens map to CSS variables that flip in dark mode,
       // so `bg-paper` / `text-ink` etc. are theme-aware with no dark: variant.
       colors: {
-        paper: "var(--paper)",
-        paper2: "var(--paper-2)",
-        paper3: "var(--paper-3)",
-        ink: "var(--ink)",
-        ink2: "var(--ink-2)",
-        ink3: "var(--ink-3)",
-        line: "var(--line)",
-        line2: "var(--line-2)",
-        accent: "var(--accent)",
-        accent2: "var(--accent-2)",
-        accentSoft: "var(--accent-soft)",
-        accentInk: "var(--accent-ink)",
-        amber: "var(--amber)",
-        amberSoft: "var(--amber-soft)",
+        paper: themed("--paper"),
+        paper2: themed("--paper-2"),
+        paper3: themed("--paper-3"),
+        ink: themed("--ink"),
+        ink2: themed("--ink-2"),
+        ink3: themed("--ink-3"),
+        line: themed("--line"),
+        line2: themed("--line-2"),
+        accent: themed("--accent"),
+        accent2: themed("--accent-2"),
+        accentSoft: themed("--accent-soft"),
+        accentInk: themed("--accent-ink"),
+        amber: themed("--amber"),
+        amberSoft: themed("--amber-soft"),
       },
       fontFamily: {
         serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
