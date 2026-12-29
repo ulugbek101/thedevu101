@@ -14,7 +14,8 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import NoReverseMatch, reverse
 from django.utils import translation
 
-from .icons import DEFAULT_TECHNOLOGY_ICON, TECHNOLOGY_ICONS, TEXT_ICONS, split_icon, technology_icon
+from .icons import DEFAULT_TECHNOLOGY_ICON, TECHNOLOGY_ICONS, TEXT_ICONS, add_icons, split_icon, technology_icon
+from .management.commands.seed_demo import PROJECT_BODY, PROJECT_FEATURES
 from .models import Job
 
 # Места работы на сайте в порядке показа: (компания, должность ru, начало, конец, работает сейчас)
@@ -562,3 +563,15 @@ class HomeNumbersTests(TestCase):
                 self.assertIn("</svg>30+</div>", body)
                 for old_number in ("5+", "40+", "более 5"):
                     self.assertNotIn(old_number, body)
+
+
+class DemoProjectTextsTests(SimpleTestCase):
+    """Проверяет тексты демо-проектов: по ним видно, как выглядят иконки"""
+
+    def test_every_text_has_its_icon(self):
+        """У абзацев и возможностей на каждом языке свои иконки, например у «Три языка» это language"""
+        for language in PROJECT_BODY:
+            texts = PROJECT_BODY[language].split("\n\n") + PROJECT_FEATURES[language].splitlines()
+            icons = [item["icon"] for item in add_icons(texts)]
+            with self.subTest(language=language):
+                self.assertEqual(icons, ["business", "tools", "dashboard", "language", "palette"])

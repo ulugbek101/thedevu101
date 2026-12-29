@@ -73,6 +73,17 @@ PROJECT_DETAILS = (
     ("Django, Channels, PostgreSQL", 2024),
 )
 
+PROJECT_BODY = {
+    "uz": "[business] {lead}.\n\n[tools] Loyiha dizayndan joylashtirishgacha bajarildi.",
+    "ru": "[business] {lead}.\n\n[tools] Проект выполнен от дизайна до развёртывания.",
+    "en": "[business] {lead}.\n\n[tools] The project was delivered from design to deployment.",
+}
+PROJECT_FEATURES = {
+    "uz": "[dashboard] Admin panel\n[language] Uch til\n[palette] Mobil versiya",
+    "ru": "[dashboard] Админ-панель\n[language] Три языка\n[palette] Мобильная версия",
+    "en": "[dashboard] Admin panel\n[language] Three languages\n[palette] Mobile layout",
+}
+
 REVIEWERS = (
     ("aziz", "Aziz", "Karimov", "+998901234567", 5, "Fast delivery, clean code and clear communication. Recommended!"),
     ("dilnoza", "Dilnoza", "Rashidova", "+998933334455", 5, "Our Telegram bot handles hundreds of orders a day without issues."),
@@ -194,11 +205,9 @@ class Command(BaseCommand):
             technologies, year = PROJECT_DETAILS[index % len(PROJECT_DETAILS)]
             project = Project(
                 title=title, link=link, description_uz=uz, description_ru=ru, description_en=en,
-                body_uz=f"{uz}.\n\nLoyiha dizayndan joylashtirishgacha bajarildi.",
-                body_ru=f"{ru}.\n\nПроект выполнен от дизайна до развёртывания.",
-                body_en=f"{en}.\n\nThe project was delivered from design to deployment.",
-                features_uz="Admin panel\nUch til\nMobil versiya", features_ru="Админ-панель\nТри языка\nМобильная версия",
-                features_en="Admin panel\nThree languages\nMobile layout",
+                body_uz=PROJECT_BODY["uz"].format(lead=uz), body_ru=PROJECT_BODY["ru"].format(lead=ru),
+                body_en=PROJECT_BODY["en"].format(lead=en),
+                features_uz=PROJECT_FEATURES["uz"], features_ru=PROJECT_FEATURES["ru"], features_en=PROJECT_FEATURES["en"],
                 technologies=technologies, year=year, role_uz="Backend va frontend", role_ru="Бэкенд и фронтенд",
                 role_en="Back-end and front-end", is_featured=index < 4, order=index,
             )
