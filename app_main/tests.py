@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from importlib import import_module
 from pathlib import Path
 from unittest import mock
 
@@ -16,18 +17,15 @@ from django.utils import translation
 from .icons import DEFAULT_TECHNOLOGY_ICON, TECHNOLOGY_ICONS, TEXT_ICONS, split_icon, technology_icon
 from .models import Job
 
-# Места работы из резюме в порядке показа: (компания, должность ru, начало, конец, работает сейчас)
+# Места работы на сайте в порядке показа: (компания, должность ru, начало, конец, работает сейчас)
 RESUME_JOBS = [
     ("UNITEL LLC", "Ведущий специалист по разработке корпоративных приложений", date(2025, 2, 1), None, True),
     ("NAJOT TA’LIM MARKAZI", "Специалист по обучению", date(2025, 10, 1), date(2026, 6, 30), False),
     ("UBRAINS", "Специалист по обучению", date(2023, 3, 1), date(2026, 6, 30), False),
-    ("HamkorBank", "Системный администратор", date(2024, 12, 1), date(2025, 1, 31), False),
-    ("NAJOT TA’LIM MARKAZI", "Специалист по обучению", date(2024, 3, 1), date(2024, 12, 31), False),
-    ("Moondiggy Dijital Ajans", "Программист Python", date(2022, 8, 1), date(2023, 2, 28), False),
 ]
 
-# Имена файлов логотипов без расширения в том же порядке, пустая строка — без логотипа
-RESUME_LOGO_STEMS = ["unitel", "najot-talim", "ubrains", "hamkorbank", "najot-talim", ""]
+# Имена файлов логотипов без расширения в том же порядке
+RESUME_LOGO_STEMS = ["unitel", "najot-talim", "ubrains"]
 
 CHALLENGE_URLS = (
     "/twelve-day-challenge/",
@@ -136,20 +134,13 @@ class ResumeWorkHistoryTests(TestCase):
                     self.assertEqual(len(responsibilities.splitlines()), ru_line_count)
 
     def test_logos_match_companies(self):
-        """Логотип привязан к своей компании: UNITEL -> unitel, у Moondiggy логотипа нет"""
-        logo_stems = []
-        for job in Job.objects.all():
-            stem = ""
-            if job.logo:
-                stem = Path(job.logo.name).stem
-            logo_stems.append(stem)
+        """Логотип привязан к своей компании: UNITEL -> unitel"""
+        logo_stems = [Path(job.logo.name).stem for job in Job.objects.all()]
         self.assertEqual(logo_stems, RESUME_LOGO_STEMS)
 
     def test_logo_files_are_shipped(self):
         """Каждый логотип лежит в репозитории: media/job-logos/resume/unitel.webp существует"""
-        jobs_with_logo = [job for job in Job.objects.all() if job.logo]
-        self.assertEqual(len(jobs_with_logo), 5)
-        for job in jobs_with_logo:
+        for job in Job.objects.all():
             with self.subTest(logo=job.logo.name):
                 logo_path = Path(settings.MEDIA_ROOT) / job.logo.name
                 self.assertTrue(logo_path.is_file())
@@ -165,7 +156,7 @@ class ResumeWorkHistoryTests(TestCase):
         self.assertContains(response, "Ведущий специалист по разработке корпоративных приложений")
 
     def test_migration_replaces_existing_jobs(self):
-        """Миграция стирает прежнюю историю: старая запись + миграция -> только 6 записей из резюме"""
+        """Миграция стирает прежнюю историю: старая запись + миграция -> только записи из её списка"""
         loader = MigrationLoader(connection)
         migration_keys = []
         for app_label, migration_name in loader.disk_migrations:
@@ -175,13 +166,13 @@ class ResumeWorkHistoryTests(TestCase):
 
         migration_key = migration_keys[0]
         historical_apps = loader.project_state(migration_key, at_end=False).apps
-        load_work_history = loader.disk_migrations[migration_key].operations[0].code
+        migration_module = import_module(f"app_main.migrations.{migration_key[1]}")
         old_job = Job.objects.create(company="Old company", responsibilities="Old", start_date=date(2020, 1, 1))
 
-        load_work_history(historical_apps, None)
+        migration_module.load_work_history(historical_apps, None)
 
         self.assertFalse(Job.objects.filter(pk=old_job.pk).exists())
-        self.assertEqual(Job.objects.count(), len(RESUME_JOBS))
+        self.assertEqual(Job.objects.count(), len(migration_module.WORK_HISTORY))
 
 
 class RobotsTxtTests(TestCase):
