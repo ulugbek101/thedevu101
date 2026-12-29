@@ -546,3 +546,19 @@ class ProjectAdminIconTests(TestCase):
             with self.subTest(icon=name):
                 self.assertInHTML(f'<li><svg><use href="#i-{name}"/></svg>{name}</li>', body)
                 self.assertIn(f'<symbol id="i-{name}"', body)
+
+
+class HomeNumbersTests(TestCase):
+    """Проверяет цифры об опыте и проектах на главной"""
+
+    def test_experience_and_projects_in_every_language(self):
+        """На uz, ru и en опыт «3+» и проектов «30+», прежних «5+» и «40+» нет нигде"""
+        self.addCleanup(translation.deactivate)
+        for url, experience in (("/", "3+ yil"), ("/ru/", "3+ года"), ("/en/", "3+ years")):
+            with self.subTest(url=url):
+                body = self.client.get(url).content.decode()
+                self.assertIn(experience, body)
+                self.assertIn("</svg>3+</div>", body)
+                self.assertIn("</svg>30+</div>", body)
+                for old_number in ("5+", "40+", "более 5"):
+                    self.assertNotIn(old_number, body)

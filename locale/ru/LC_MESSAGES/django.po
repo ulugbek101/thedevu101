@@ -178,8 +178,8 @@ msgstr "настоящее время"
 
 # --- Home / hero ---
 #: app_main/templates/app_main/index.html:8
-msgid "Full-Stack Developer · 5+ years"
-msgstr "Full-Stack разработчик · 5+ лет"
+msgid "Full-Stack Developer · 3+ years"
+msgstr "Full-Stack разработчик · 3+ года"
 
 #: app_main/templates/app_main/index.html:10
 msgid ""
@@ -207,7 +207,7 @@ msgstr "Читать посты"
 
 #: app_main/templates/app_main/index.html:20
 msgid "Years"
-msgstr "Лет"
+msgstr "Года"
 
 #: app_main/templates/app_main/index.html:24
 #: app_main/templates/app_main/portfolio.html:6
@@ -230,11 +230,11 @@ msgstr "Full-Stack веб-разработчик"
 
 #: app_main/templates/app_main/index.html:50
 msgid ""
-"Hello! I'm Ulug'bek Umaraliyev. I have 5+ years of hands-on experience "
+"Hello! I'm Ulug'bek Umaraliyev. I have 3+ years of hands-on experience "
 "building websites (news sites, blogs) and web applications (online stores, "
 "social platforms, messengers)."
 msgstr ""
-"Привет! Я Улугбек Умаралиев. У меня более 5 лет практического опыта в "
+"Привет! Я Улугбек Умаралиев. У меня более 3 лет практического опыта в "
 "создании сайтов (новостные сайты, блоги) и веб-приложений (интернет-"
 "магазины, социальные платформы, мессенджеры)."
 
@@ -1173,8 +1173,8 @@ msgstr "Новый отзыв"
 msgid "Approve in admin"
 msgstr "Одобрить в админке"
 
-msgid "Full-Stack developer with 5+ years of experience building web apps and Telegram bots. Projects, posts, news and reviews."
-msgstr "Full-Stack разработчик с опытом 5+ лет: веб-приложения и Telegram-боты. Проекты, посты, новости и отзывы."
+msgid "Full-Stack developer with 3+ years of experience building web apps and Telegram bots. Projects, posts, news and reviews."
+msgstr "Full-Stack разработчик с опытом 3+ года: веб-приложения и Telegram-боты. Проекты, посты, новости и отзывы."
 
 msgid "Projects — Ulugbek Umaraliyev"
 msgstr "Проекты — Улугбек Умаралиев"

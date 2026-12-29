@@ -17,7 +17,7 @@ def index(request):
         "review_form": ReviewForm(),
         "meta_title": _("Ulugbek Umaraliyev — Full-Stack Developer"),
         "meta_description": _(
-            "Full-Stack developer with 5+ years of experience building web apps and "
+            "Full-Stack developer with 3+ years of experience building web apps and "
             "Telegram bots. Projects, posts, news and reviews."
         ),
     }

@@ -180,8 +180,8 @@ msgstr "hozirgi vaqt"
 
 # --- Home / hero ---
 #: app_main/templates/app_main/index.html:8
-msgid "Full-Stack Developer · 5+ years"
-msgstr "Full-Stack dasturchi · 5+ yil"
+msgid "Full-Stack Developer · 3+ years"
+msgstr "Full-Stack dasturchi · 3+ yil"
 
 #: app_main/templates/app_main/index.html:10
 msgid ""
@@ -232,13 +232,13 @@ msgstr "Full-Stack veb-dasturchi"
 
 #: app_main/templates/app_main/index.html:50
 msgid ""
-"Hello! I'm Ulug'bek Umaraliyev. I have 5+ years of hands-on experience "
+"Hello! I'm Ulug'bek Umaraliyev. I have 3+ years of hands-on experience "
 "building websites (news sites, blogs) and web applications (online stores, "
 "social platforms, messengers)."
 msgstr ""
 "Salom! Men Ulug'bek Umaraliyev. Veb-saytlar (yangilik saytlari, bloglar) va "
 "veb-ilovalar (onlayn do'konlar, ijtimoiy platformalar, messenjerlar) "
-"yaratishda 5+ yillik amaliy tajribaga egaman."
+"yaratishda 3+ yillik amaliy tajribaga egaman."
 
 #: app_main/templates/app_main/index.html:51
 msgid ""
@@ -1176,8 +1176,8 @@ msgstr "Yangi sharh"
 msgid "Approve in admin"
 msgstr "Admin panelda tasdiqlash"
 
-msgid "Full-Stack developer with 5+ years of experience building web apps and Telegram bots. Projects, posts, news and reviews."
-msgstr "Full-Stack dasturchi, 5+ yillik tajriba: veb-ilovalar va Telegram botlar. Loyihalar, postlar, yangiliklar va sharhlar."
+msgid "Full-Stack developer with 3+ years of experience building web apps and Telegram bots. Projects, posts, news and reviews."
+msgstr "Full-Stack dasturchi, 3+ yillik tajriba: veb-ilovalar va Telegram botlar. Loyihalar, postlar, yangiliklar va sharhlar."
 
 msgid "Projects — Ulugbek Umaraliyev"
 msgstr "Loyihalar — Ulug'bek Umaraliyev"
