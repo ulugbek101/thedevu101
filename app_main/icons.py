@@ -6,6 +6,9 @@
 
 import re
 
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+
 # Иконки для возможностей и абзацев, те же имена показаны в админке
 TEXT_ICONS = (
     "article", "attendance", "bell", "bolt", "business", "card", "catalog", "chart", "cloud", "dashboard",
@@ -59,6 +62,19 @@ def split_icon(text):
     if not mark or mark[1] not in TEXT_ICONS:
         return "", text
     return mark[1], text[mark.end():]
+
+
+def validate_icons(text):
+    """Не даёт сохранить отметку, для которой нет рисунка
+
+    Пример: "[chart] Аналитика" подходит, "[chrat] Аналитика" -> ValidationError «Нет такой иконки: chrat…»
+    """
+    unknown = [name for name in ICON_MARK.findall(text) if name not in TEXT_ICONS]
+    if unknown:
+        raise ValidationError(
+            _("No such icon: %(names)s. The names are listed above the form."),
+            params={"names": ", ".join(unknown)},
+        )
 
 
 def add_icons(texts, default_icon=""):

@@ -4,6 +4,8 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
 from django.template.loader import get_template
@@ -517,3 +519,39 @@ class ProjectIconTests(TestCase):
         """Рисунки для проектов есть на странице проекта, а на главной их нет"""
         self.assertIn('<symbol id="i-chart"', self.open_page())
         self.assertNotContains(self.client.get("/"), '<symbol id="i-chart"')
+
+
+class ProjectAdminIconTests(TestCase):
+    """Проверяет отметки с иконками при правке проекта в админке"""
+
+    def test_unknown_icon_is_refused(self):
+        """«[chrat] Отчёты» в русских возможностях -> ошибка у этого поля, в ней есть имя chrat"""
+        project = demo_project()
+        project.features_ru = "[chart] Аналитика\n[chrat] Отчёты"
+        with self.assertRaises(ValidationError) as caught:
+            project.full_clean()
+        self.assertIn("chrat", caught.exception.message_dict["features_ru"][0])
+
+    def test_icons_of_paragraphs_are_checked_too(self):
+        """«[lok] Вход» во втором абзаце рассказа -> ошибка у поля body_en"""
+        project = demo_project()
+        project.body_en = "[lock] Sign-in.\r\n\r\n[lok] Face ID."
+        with self.assertRaises(ValidationError) as caught:
+            project.full_clean()
+        self.assertIn("lok", caught.exception.message_dict["body_en"][0])
+
+    def test_known_icons_are_accepted(self):
+        """Верные отметки и скобки внутри текста -> проект сохраняется"""
+        project = demo_project()
+        project.features_ru = "[chart] Аналитика\nЭкспорт [Excel]"
+        project.full_clean()
+
+    def test_form_shows_icons_with_names(self):
+        """Над полями проекта в админке каждая иконка с её именем, например рисунок и «chart»"""
+        admin = get_user_model().objects.create_superuser("admin", "admin@example.com", "pass")
+        self.client.force_login(admin)
+        body = self.client.get(reverse("admin:app_main_project_add")).content.decode()
+        for name in TEXT_ICONS:
+            with self.subTest(icon=name):
+                self.assertInHTML(f'<li><svg><use href="#i-{name}"/></svg>{name}</li>', body)
+                self.assertIn(f'<symbol id="i-{name}"', body)

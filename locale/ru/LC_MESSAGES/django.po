@@ -1282,11 +1282,11 @@ msgstr "Адрес страницы проекта; заполняется из 
 msgid "Short summary: shown on the card, in search results and when the link is shared."
 msgstr "Краткое описание: на карточке, в результатах поиска и при публикации ссылки."
 
-msgid "The full story: separate paragraphs with an empty line."
-msgstr "Полный рассказ: абзацы разделяйте пустой строкой."
+msgid "The full story: separate paragraphs with an empty line. A paragraph may start with its icon: [lock] Sign-in."
+msgstr "Полный рассказ: абзацы разделяйте пустой строкой. Абзац может начинаться с иконки: [lock] Вход."
 
-msgid "What the site has — one feature per line."
-msgstr "Что есть на сайте — по одной возможности в строке."
+msgid "What the site has — one feature per line. A line may start with its icon: [chart] Analytics."
+msgstr "Что есть на сайте — по одной возможности в строке. Строка может начинаться с иконки: [chart] Аналитика."
 
 msgid "Comma-separated, for example: Django, PostgreSQL, Tailwind."
 msgstr "Через запятую, например: Django, PostgreSQL, Tailwind."
@@ -1356,3 +1356,13 @@ msgstr "Загрузите в"
 
 msgid "Get it on"
 msgstr "Доступно в"
+
+#, python-format
+msgid "No such icon: %(names)s. The names are listed above the form."
+msgstr "Нет такой иконки: %(names)s. Имена показаны над формой."
+
+msgid "Icons for paragraphs and features"
+msgstr "Иконки для абзацев и возможностей"
+
+msgid "Write a name in square brackets at the start of a paragraph or feature, for example: [chart] Analytics. Do it in every language."
+msgstr "Напишите имя в квадратных скобках в начале абзаца или возможности, например: [chart] Аналитика. Сделайте это на каждом языке."

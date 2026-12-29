@@ -9,7 +9,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
-from .icons import add_icons, technology_icon
+from .icons import add_icons, technology_icon, validate_icons
 
 
 class Project(models.Model):
@@ -35,12 +35,12 @@ class Project(models.Model):
         help_text=_("Short summary: shown on the card, in search results and when the link is shared."),
     )
     body = models.TextField(
-        _("what was done"), blank=True,
-        help_text=_("The full story: separate paragraphs with an empty line."),
+        _("what was done"), blank=True, validators=[validate_icons],
+        help_text=_("The full story: separate paragraphs with an empty line. A paragraph may start with its icon: [lock] Sign-in."),
     )
     features = models.TextField(
-        _("features"), blank=True,
-        help_text=_("What the site has — one feature per line."),
+        _("features"), blank=True, validators=[validate_icons],
+        help_text=_("What the site has — one feature per line. A line may start with its icon: [chart] Analytics."),
     )
     technologies = models.CharField(
         _("technologies"), max_length=255, blank=True,

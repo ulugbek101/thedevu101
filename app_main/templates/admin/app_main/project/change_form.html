@@ -1,0 +1,28 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .icon-names { margin-bottom: 24px; }
+  .icon-names summary { cursor: pointer; font-weight: 600; }
+  .icon-names ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
+  .icon-names li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 6px; list-style: none; }
+  .icon-names li svg { width: 20px; height: 20px; fill: currentColor; }
+</style>
+{% endblock %}
+
+{% block form_top %}
+{{ block.super }}
+<details class="icon-names">
+  <summary>{% trans "Icons for paragraphs and features" %}</summary>
+  {% include "components/_icons.html" %}
+  {% include "components/_project_icons.html" %}
+  <p>{% trans "Write a name in square brackets at the start of a paragraph or feature, for example: [chart] Analytics. Do it in every language." %}</p>
+  <ul>
+    {% for name in text_icons %}
+    <li><svg><use href="#i-{{ name }}"/></svg>{{ name }}</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endblock %}

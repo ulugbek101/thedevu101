@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from modeltranslation.admin import TabbedTranslationAdmin, TranslationStackedInline
 
+from .icons import TEXT_ICONS
 from .models import Job, Project, ProjectImage
 
 
@@ -23,6 +24,11 @@ class ProjectAdmin(TabbedTranslationAdmin):
         (_("Content"), {"fields": ("description", "body", "features")}),
         (_("Details"), {"fields": ("technologies", "role", "year")}),
     )
+
+    def render_change_form(self, request, context, *args, **kwargs):
+        """Отдаёт шаблону имена иконок, над полями из них собран список с рисунками"""
+        context["text_icons"] = TEXT_ICONS
+        return super().render_change_form(request, context, *args, **kwargs)
 
 
 @admin.register(Job)

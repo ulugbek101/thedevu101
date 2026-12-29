@@ -1285,11 +1285,11 @@ msgstr "Loyiha sahifasi manzili; bo'sh bo'lsa, nomidan to'ldiriladi. Barcha till
 msgid "Short summary: shown on the card, in search results and when the link is shared."
 msgstr "Qisqa tavsif: kartochkada, qidiruv natijalarida va havola ulashilganda ko'rinadi."
 
-msgid "The full story: separate paragraphs with an empty line."
-msgstr "To'liq hikoya: abzatslarni bo'sh qator bilan ajrating."
+msgid "The full story: separate paragraphs with an empty line. A paragraph may start with its icon: [lock] Sign-in."
+msgstr "To'liq hikoya: abzatslarni bo'sh qator bilan ajrating. Abzats ikonka bilan boshlanishi mumkin: [lock] Kirish."
 
-msgid "What the site has — one feature per line."
-msgstr "Saytda nima bor — har bir qatorda bitta imkoniyat."
+msgid "What the site has — one feature per line. A line may start with its icon: [chart] Analytics."
+msgstr "Saytda nima bor — har bir qatorda bitta imkoniyat. Qator ikonka bilan boshlanishi mumkin: [chart] Analitika."
 
 msgid "Comma-separated, for example: Django, PostgreSQL, Tailwind."
 msgstr "Vergul bilan, masalan: Django, PostgreSQL, Tailwind."
@@ -1359,3 +1359,13 @@ msgstr "Yuklab oling:"
 
 msgid "Get it on"
 msgstr "Mavjud:"
+
+#, python-format
+msgid "No such icon: %(names)s. The names are listed above the form."
+msgstr "Bunday ikonka yo'q: %(names)s. Nomlar forma tepasida ko'rsatilgan."
+
+msgid "Icons for paragraphs and features"
+msgstr "Abzatslar va imkoniyatlar uchun ikonkalar"
+
+msgid "Write a name in square brackets at the start of a paragraph or feature, for example: [chart] Analytics. Do it in every language."
+msgstr "Abzats yoki imkoniyat boshida nomni kvadrat qavsda yozing, masalan: [chart] Analitika. Buni har bir tilda bajaring."
